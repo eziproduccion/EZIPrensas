@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<android.support.constraint.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".RegistrarParo">
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        tools:ignore="MissingConstraints">
+
+
+    <LinearLayout
+        android:layout_marginBottom="10dp"
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <TextView
+            style="@style/CodeFont"
+            android:text="@string/paro"/>
+
+    </LinearLayout>
+
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/textView13"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Motivo" />
+
+            <Spinner
+                android:id="@+id/spinParos"
+                android:layout_width="match_parent"
+                android:entries="@array/listaGenerica"
+                android:layout_height="wrap_content"
+                />
+
+
+
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+
+            <LinearLayout
+                android:id="@+id/layTiempo"
+                android:visibility="gone"
+                android:gravity="left"
+                android:layout_width="150dp"
+                android:layout_height="80dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/textView10"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tiempo transcurrido" />
+
+
+                <Chronometer
+                    android:id="@+id/cronometro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:textSize="30sp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+               android:gravity="right"
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+
+                <Button
+                    android:id="@+id/btnIniciar"
+                    android:layout_marginLeft="10dp"
+                    android:layout_marginBottom="5dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+
+                    android:background="@drawable/select_button"
+                    android:textColor="@color/select_button_color"
+                    android:padding="5dp"
+                    android:text="Iniciar"
+                    android:onClick="onClick"
+                    android:layout_marginRight="10dp"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnRegresar"
+                    android:layout_marginLeft="10dp"
+                    android:layout_marginBottom="5dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:background="@drawable/select_button"
+                    android:textColor="@color/select_button_color"
+                    android:padding="5dp"
+                    android:text="Regresar"
+                    android:onClick="onClick"
+                    android:layout_marginRight="10dp"
+                    android:textSize="12sp" />
+
+
+                <Button
+                    android:id="@+id/btnFinalizar"
+                    android:layout_marginLeft="10dp"
+                    android:layout_marginBottom="5dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:background="@drawable/select_button"
+                    android:textColor="@color/select_button_color"
+                    android:padding="5dp"
+                    android:text="Finalizar"
+                    android:onClick="onClick"
+                    android:layout_marginRight="10dp"
+                    android:textSize="12sp" />
+
+
+            </LinearLayout>
+
+
+
+
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</android.support.constraint.ConstraintLayout>

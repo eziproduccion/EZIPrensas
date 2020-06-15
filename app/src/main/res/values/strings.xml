@@ -1,0 +1,18 @@
+<resources>
+
+    <string name="app_name">Producción EZI</string>
+    <string name="app_namePruebas">EPS Pruebas</string>
+    <string name="app_nameLocal">EPS local</string>
+    <string name="Usuario">Usuario</string>
+    <string name="contraseña">Contraseña</string>
+    <string name="inicio">Ingresar</string>
+    <string name="app_version">152</string>
+    <string name="tPrincipal">Modulo de registro de material</string>
+    <string name="conf_continua">Desea continuar con la siguiente operación</string>
+    <string name="todo">TODO</string>
+    <string name="tinfo">INFO</string>
+    <string name="plan">PLAN DE TRABAJO</string>
+    <string name="paro">REGISTRO DE PARO</string>
+    <string name="pcalidad">INSPECCION DE CALIDAD</string>
+
+</resources>

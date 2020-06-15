@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="utf-8"?>
+<android.support.constraint.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".principal">
+
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:ignore="MissingConstraints">
+
+
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                style="@style/CodeFont"
+                android:text="@string/tPrincipal"/>
+
+        </LinearLayout>
+
+
+        <LinearLayout
+
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <TextView
+                    android:text="Planta: "
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <Spinner
+                    android:id="@+id/cboPlanta"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:entries="@array/listaGenerica"
+                    android:textColor="#000000"></Spinner>
+
+
+                <TextView
+                    android:text="Proceso: "
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <Spinner
+                    android:id="@+id/cboProceso"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:entries="@array/listaGenerica"
+                    android:textColor="#000000"></Spinner>
+
+
+
+                <TextView
+                    android:id="@+id/lblFechaActualizacion"
+                    android:layout_marginLeft="5dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+
+            </LinearLayout>
+
+
+
+            <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fillViewport="false">
+
+                <HorizontalScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fillViewport="true">
+
+            <LinearLayout
+
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+                <!-- Tabla de liberacion -->
+                <LinearLayout
+                    android:id="@+id/idLayscroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginBottom="10dp"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:weightSum="70">
+
+                    <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+                        android:layout_width="fill_parent" android:layout_height="fill_parent"
+                        android:scrollbars="vertical">
+
+                        <HorizontalScrollView
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent">
+                            <!-- Your content here -->
+                            <TableLayout
+
+                                android:stretchColumns="*"
+                                android:id="@+id/Tabla"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content">
+
+
+                                <TableRow
+
+                                    android:id="@+id/datosCabecera"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:background="#6A8091">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:gravity="center"
+                                        android:padding="5px"
+                                        android:text="ESTACION"
+                                        android:textColor="#FFFFFF"
+                                        android:textSize="15sp" />
+
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:gravity="center"
+                                        android:padding="5px"
+                                        android:text="ESTADO"
+                                        android:textColor="#FFFFFF"
+                                        android:textSize="15sp" />
+
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:gravity="center"
+                                        android:padding="5px"
+                                        android:text="NOTA"
+                                        android:textColor="#FFFFFF"
+                                        android:textSize="15sp" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:gravity="center"
+                                        android:padding="5px"
+                                        android:text="CANT"
+                                        android:textColor="#FFFFFF"
+                                        android:textSize="15sp" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:gravity="center"
+                                        android:padding="5px"
+                                        android:text="INICIO"
+                                        android:textColor="#FFFFFF"
+                                        android:textSize="15sp" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:gravity="center"
+                                        android:padding="5px"
+                                        android:text="TIEMPO"
+                                        android:textColor="#FFFFFF"
+                                        android:textSize="15sp" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:gravity="center"
+                                        android:padding="5px"
+                                        android:text="FIN"
+                                        android:textColor="#FFFFFF"
+                                        android:textSize="15sp" />
+
+
+
+
+                                </TableRow>
+
+
+                            </TableLayout>
+                        </HorizontalScrollView>
+                    </ScrollView>
+                </LinearLayout>
+
+
+                <!-- Botones de accion -->
+                <LinearLayout
+
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="5dp"
+                    android:layout_marginRight="5dp"
+                    android:gravity="center"
+                    android:weightSum="30">
+
+
+                    <Button
+                        android:id="@+id/btnPlan"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center_horizontal"
+                        android:background="@drawable/select_button"
+                        android:padding="5dp"
+                        android:text="PLAN"
+                        android:onClick="onClick"
+                        android:layout_marginRight="10dp"
+                        android:textColor="@color/select_button_color"
+                        android:textSize="12sp" />
+
+
+                    <Button
+                        android:id="@+id/btnPdf"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center_horizontal"
+                        android:background="@drawable/select_button"
+                        android:padding="5dp"
+                        android:text="PDF"
+                        android:onClick="onClick"
+                        android:layout_marginRight="10dp"
+                        android:textColor="@color/select_button_color"
+                        android:textSize="12sp" />
+
+
+
+                    <Button
+                        android:id="@+id/btnEditar"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center_horizontal"
+                        android:background="@drawable/select_button"
+                        android:padding="5dp"
+                        android:text="EDITAR"
+                        android:layout_marginRight="10dp"
+                        android:textColor="@color/select_button_color"
+                        android:textSize="12sp" />
+
+
+
+                    <Button
+                        android:id="@+id/btnRegistrar"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center_horizontal"
+                        android:background="@drawable/select_button"
+                        android:padding="5dp"
+                        android:onClick="onClick"
+                        android:text="REGISTRAR"
+                        android:layout_marginRight="10dp"
+                        android:textColor="@color/select_button_color"
+                        android:textSize="12sp" />
+
+
+
+
+                    <Button
+                        android:id="@+id/MTTO"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center_horizontal"
+                        android:background="@drawable/select_button"
+                        android:padding="5dp"
+                        android:text="OT Mtto"
+                        android:layout_marginRight="10dp"
+                        android:textColor="@color/select_button_color"
+                        android:textSize="12sp" />
+
+
+                    <Button
+                        android:id="@+id/btnInfo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center_horizontal"
+                        android:background="@drawable/select_button"
+                        android:padding="5dp"
+                        android:onClick="onClick"
+                        android:text="INFO"
+                        android:layout_marginRight="10dp"
+                        android:textColor="@color/select_button_color"
+                        android:textSize="12sp" />
+
+                    <Button
+
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center_horizontal"
+                        android:background="@drawable/select_button"
+                        android:padding="5dp"
+                        android:text="LOG"
+                        android:layout_marginRight="10dp"
+                        android:textColor="@color/select_button_color"
+                        android:textSize="12sp" />
+
+
+                    <Button
+                        android:id="@+id/btnActualizar"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center_horizontal"
+                        android:background="@drawable/select_button"
+                        android:padding="5dp"
+                        android:text="Actualizar"
+                        android:onClick="onClick"
+                        android:textColor="@color/select_button_color"
+                        android:textSize="12sp" />
+
+
+
+
+                </LinearLayout>
+
+
+            </LinearLayout>
+
+                </HorizontalScrollView>
+
+            </ScrollView>
+
+
+        </LinearLayout>
+
+
+
+
+    </LinearLayout>
+
+
+</android.support.constraint.ConstraintLayout>

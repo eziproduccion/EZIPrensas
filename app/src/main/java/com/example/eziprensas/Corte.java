@@ -1,0 +1,1173 @@
+package com.example.eziprensas;
+
+import android.app.Activity;
+import android.app.ProgressDialog;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.support.v7.app.AppCompatActivity;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.CheckBox;
+import android.widget.Chronometer;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.NumberPicker;
+import android.widget.Spinner;
+import android.widget.TableLayout;
+import android.widget.TableRow;
+import android.widget.TextView;
+
+import com.android.volley.AuthFailureError;
+import com.android.volley.DefaultRetryPolicy;
+import com.android.volley.NetworkError;
+import com.android.volley.NoConnectionError;
+import com.android.volley.ParseError;
+import com.android.volley.Response;
+import com.android.volley.ServerError;
+import com.android.volley.TimeoutError;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.ImageRequest;
+import com.android.volley.toolbox.JsonArrayRequest;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.Date;
+
+public class Corte extends Entorno implements Chronometer.OnChronometerTickListener {
+
+    //region Atributos
+
+    private Chronometer cronometro;
+    private TableLayout tblcortos;
+    private TextView txtEstatus,txtEvento,txtPausa;
+    private Date fechaInicio,fechaFin;
+    private NumberPicker nppiezaTermianda,nppiezascrap;
+    private EditText txtNumeroParte,txtCantidad;
+    private TableLayout tblParos,tblRechazos;
+    private ImageView imgDibujo;
+    private String claveMaterial;
+    private JSONArray dtRechazos,dtDatosGenerales,dtParosProduccion,dtCantidad;
+    private ArrayList<CheckBox> chks;
+    private ArrayList<EditText> textos ;
+    private LinearLayout layControlesProduccion;
+    private ProgressDialog progeso;
+    private int cantidad;
+    private boolean click;
+    private enum evento{
+
+        GuardarProduccionCorte,
+        paros,
+        fin,
+        confirmarfin,
+        regresar,
+        setup,
+        consultaPDF
+
+    }
+
+    private evento op;
+
+    //endregion
+
+    //region Métodos y funciones
+
+    private   void limpiarRows(TableLayout tabla, int indice){
+        int count = tabla.getChildCount();
+
+        if (count > indice) {
+            tabla.removeViews(indice, count - indice);
+        }
+
+    }
+
+    private void InicializarDatos(){
+
+        nppiezaTermianda=findViewById(R.id.piezaTerminada);
+        nppiezaTermianda.setMaxValue(100);
+        nppiezaTermianda.setMinValue(0);
+        //nppiezaTermianda.setValue(0);
+        nppiezascrap=findViewById(R.id.piezaScrap);
+        nppiezascrap.setMaxValue(100);
+        nppiezascrap.setMinValue(0);
+        //nppiezascrap.setValue(0);
+        cronometro=findViewById(R.id.cronometro);
+        cronometro.start();
+        cronometro.setOnChronometerTickListener(this);
+        tblRechazos=findViewById(R.id.tblRechazos);
+        layControlesProduccion=findViewById(R.id.layControles);
+        txtNumeroParte=findViewById(R.id.txtNumeroParte);
+        txtCantidad=findViewById(R.id.txtCantidad);
+        fechaInicio=new Date();
+        tblParos=findViewById(R.id.tSetupParos);
+        cronometro=findViewById(R.id.cronometro);
+        cronometro.start();
+        imgDibujo=findViewById(R.id.ImgDibujo);
+        CargarDatos();
+
+        progeso = new ProgressDialog(this);
+        progeso.setMessage("Cargando ...");
+        progeso.setTitle("Consultando información");
+        progeso.setOnDismissListener(this);
+        progeso.setCancelable(false);
+
+        progeso.show();
+
+        mThread = new Thread() {
+            @Override
+            public void run() {
+
+                try{
+
+                    JSONArray datm= new JSONArray();
+                    JSONObject obj= new JSONObject();
+                    obj.put("idMaterial",String.valueOf(nInstancia.IdMaterial()));
+                    datm.put(obj);
+
+                    ConsultaRechazos(nInstancia.Liga() + "ConsultaGenerica", "sptabletConsultaRechazosRemisionNumeroParte", datm.toString());
+
+
+                }catch (JSONException ex){
+
+                    nInstancia.Message(ex.getMessage());
+                    nInstancia.Exito(false);
+                    if(progeso != null){
+                        if(progeso.isShowing()){
+                            progeso.dismiss();
+                        }
+                    }
+                }
+
+            }
+
+        };
+        mThread.start();
+
+    }
+
+    private void CargarDatos(){
+
+        try {
+
+            JSONObject datos=nInstancia.RowEstatusProduccion();
+            txtNumeroParte.setText(datos.getString("ClaveMaterial"));
+            //txtCantidad.setText(datos.getString("Cantidad"));
+            claveMaterial=datos.getString("ClaveMaterial");
+
+            JSONArray param=new JSONArray();
+            JSONObject obj= new JSONObject();
+            obj.put("idMaterial",nInstancia.IdMaterial());
+            obj.put("idEstacionRuta",nInstancia.IdEstacionRuta());
+            obj.put("idPlanProduccion",nInstancia.IdPlanProducion());
+            obj.put("secuenciaProduccion",nInstancia.SecuenciaPlan());
+            obj.put("piezasok",nppiezaTermianda.getValue());
+            obj.put("piezasScrap",nppiezascrap.getValue());
+            obj.put("idRegistroProduccion",nInstancia.IdRegistroProduccion());
+            param.put(obj);
+            ConsultaCantidadPiezas(nInstancia.Liga() + "ConsultaGenerica", "sptabletGuardarDatosFabricacion", param.toString());
+
+
+
+        }
+
+        catch (JSONException ex){
+            nInstancia.Message(ex.getMessage());
+
+        }
+
+
+    }
+
+    private void consultaParosRegistrados(final String url, final String storeProcedure, final String datos){
+
+        mThread = new Thread() {
+            @Override
+            public void run() {
+
+                JsonArrayRequest sr = new JsonArrayRequest(url + "?storeProcedure=" + storeProcedure + "&dato=" + datos, new Response.Listener<JSONArray>() {
+                    @Override
+                    public void onResponse(JSONArray response) {
+
+                        dtParosProduccion=response;
+                        CrearTablaParos();
+
+                    }
+                }, new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+
+                        limpiarRows(tblRechazos,1);
+                        String message = "Conexión débil o sin acceso a internet!";
+
+                        if (error instanceof NetworkError) {
+                            message = "No puede conectarse a internet...Por favor verifica la conexión!";
+                        } else if (error instanceof ServerError) {
+                            message = "El servidor no esta en linea. Por favor intentelo mas tarde!!";
+                        } else if (error instanceof AuthFailureError) {
+                            message = "Fallo en la autenticación...Por favor verifica la conexión!";
+                        } else if (error instanceof ParseError) {
+                            message = "Fallo al enlazar la informacion! Por favor intentelo mas tarde!!";
+                        } else if (error instanceof NoConnectionError) {
+                            message = "No puede conectarse a internet...Por favor verifica la conexión!!";
+                        } else if (error instanceof TimeoutError) {
+                            message = "Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.";
+                        }
+
+                        if(progeso != null){
+                            if(progeso.isShowing()){
+                                progeso.dismiss();
+                            }
+                        }
+
+                    }
+                }) {
+                };
+
+                sr.setRetryPolicy(new DefaultRetryPolicy(
+                        DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 10,
+                        DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                        DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+
+                ServicioJSON.getInstance().addToRequestQueue(sr);
+
+
+            }
+
+        };
+        mThread.start();
+
+
+
+
+    }
+
+    private void CrearTablaParos(){
+        try
+        {
+            TableRow tr;
+            limpiarRows(tblParos,1);
+            int textSize=12;
+            JSONArray json=dtParosProduccion;
+            TextView paro,tiempo;
+
+
+            if(dtParosProduccion != null) {
+
+                if(dtParosProduccion.length() > 0) {
+                    for (int i = 0; i < json.length(); i++) {
+                        JSONObject obj = json.getJSONObject(i);
+
+                        String Paro = obj.getString("MotivoParo");
+                        String Tiempo = obj.getString("tiempo");
+                        tr = new TableRow(this);
+
+                    /*
+                    tr.setId(idNesteo[0]);
+                    tr.setTag(currentIndex);
+
+
+
+                tr.setId(i);
+                tr.setTag(NumeroParte);
+                tr.setFocusableInTouchMode(true);
+                tr.setFocusable(true);
+
+                */
+                        tr.setBackgroundResource(R.drawable.selector);
+                /*
+                tr.setOnClickListener(this);
+                tr.setOnFocusChangeListener(this);
+                   */
+
+                        paro = new TextView(this);
+                        paro.setText(Paro);
+                        paro.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                        paro.setPadding(5, 5, 5, 5);
+                        paro.setTextSize(textSize);
+                        paro.setGravity(Gravity.CENTER);
+                        tr.addView(paro);
+
+
+                        tiempo = new TextView(this);
+                        tiempo.setText(Tiempo);
+                        tiempo.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                        tiempo.setPadding(5, 5, 5, 5);
+                        tiempo.setTextSize(textSize);
+                        tiempo.setGravity(Gravity.CENTER);
+                        tr.addView(tiempo);
+
+
+                        tblParos.addView(tr, new TableLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                        // Add the TableRow to the TableLayout
+
+                    }
+                }
+            }
+
+
+
+
+        }
+        catch(Exception e){
+        }
+    }
+
+    private void ConsultaCantidadPiezas (String url, String storeProcedure, String datos) {
+
+        JsonArrayRequest sr = new JsonArrayRequest(url + "?storeProcedure=" + storeProcedure + "&dato=" + datos, new Response.Listener<JSONArray>() {
+            @Override
+            public void onResponse(JSONArray response) {
+
+                try {
+
+                    if (response!= null) {
+
+                        if(response.getJSONObject(0).getInt("exito") == 1){
+
+                            dtCantidad = response;
+                            cantidad=response.getJSONObject(0).getInt("cantidadPiezas");
+                            txtCantidad.setText(response.getJSONObject(0).getString("cantidadPiezas"));
+                            nppiezascrap.setMaxValue(response.getJSONObject(0).getInt("cantidadPiezas"));
+                            nppiezaTermianda.setMaxValue(response.getJSONObject(0).getInt("cantidadPiezas"));
+                            JSONArray param = new JSONArray();
+                            JSONObject obj = new JSONObject();
+                            obj.put("idPlanProduccion", nInstancia.IdPlanProducion());
+                            obj.put("idEstacionRuta", nInstancia.IdEstacionRuta());
+                            obj.put("secuenciaProduccion", nInstancia.SecuenciaPlan());
+                            obj.put("idUsuario", nInstancia.IdUsuario());
+                            obj.put("pantalla", OpcionPantalla.IC);
+                            param.put(obj);
+                            consultaParosRegistrados(nInstancia.Liga() + "ConsultaGenerica", "sptabletConsultaParoProduccion", param.toString());
+                        }
+
+                        else{
+
+                            dtCantidad=null;
+                            nInstancia.Exito(false);
+                            nInstancia.Message(response.getJSONObject(0).getString("mensaje"));
+
+                        }
+
+                    }
+
+
+                }
+                catch (JSONException e) {
+
+                    dtCantidad=null;
+                    e.printStackTrace();
+                    nInstancia.Exito(false);
+                    nInstancia.Message(e.getMessage());
+
+                    if(progeso != null){
+                        if(progeso.isShowing()){
+                            progeso.dismiss();
+                        }
+                    }
+                }
+
+
+            }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+
+
+                String message = "Conexión débil o sin acceso a internet!";
+
+                if (error instanceof NetworkError) {
+                    message = "No puede conectarse a internet...Por favor verifica la conexión!";
+                } else if (error instanceof ServerError) {
+                    message = "El servidor no esta en linea. Por favor intentelo mas tarde!!";
+                } else if (error instanceof AuthFailureError) {
+                    message = "Fallo en la autenticación...Por favor verifica la conexión!";
+                } else if (error instanceof ParseError) {
+                    message = "Fallo al enlazar la informacion! Por favor intentelo mas tarde!!";
+                } else if (error instanceof NoConnectionError) {
+                    message = "No puede conectarse a internet...Por favor verifica la conexión!!";
+                } else if (error instanceof TimeoutError) {
+                    message = "Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.";
+                }
+
+                if(progeso != null){
+                    if(progeso.isShowing()){
+                        progeso.dismiss();
+                    }
+                }
+
+            }
+        }) {
+        };
+
+        sr.setRetryPolicy(new DefaultRetryPolicy(
+                DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 10,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+
+        ServicioJSON.getInstance().addToRequestQueue(sr);
+
+    }
+
+    private void ConsultaRechazos(String url, String storeProcedure, String datos) {
+
+        JsonArrayRequest sr = new JsonArrayRequest(url + "?storeProcedure=" + storeProcedure + "&dato=" + datos, new Response.Listener<JSONArray>() {
+            @Override
+            public void onResponse(JSONArray response) {
+
+                dtRechazos=response;
+                CrearTablaRechazos();
+
+            }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+
+                limpiarRows(tblRechazos,1);
+                String message = "Conexión débil o sin acceso a internet!";
+
+                if (error instanceof NetworkError) {
+                    message = "No puede conectarse a internet...Por favor verifica la conexión!";
+                } else if (error instanceof ServerError) {
+                    message = "El servidor no esta en linea. Por favor intentelo mas tarde!!";
+                } else if (error instanceof AuthFailureError) {
+                    message = "Fallo en la autenticación...Por favor verifica la conexión!";
+                } else if (error instanceof ParseError) {
+                    message = "Fallo al enlazar la informacion! Por favor intentelo mas tarde!!";
+                } else if (error instanceof NoConnectionError) {
+                    message = "No puede conectarse a internet...Por favor verifica la conexión!!";
+                } else if (error instanceof TimeoutError) {
+                    message = "Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.";
+                }
+
+                if(progeso != null){
+                    if(progeso.isShowing()){
+                        progeso.dismiss();
+                    }
+                }
+
+            }
+        }) {
+        };
+
+        sr.setRetryPolicy(new DefaultRetryPolicy(
+                DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 10,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+
+        ServicioJSON.getInstance().addToRequestQueue(sr);
+
+    }
+
+    private void CrearTablaRechazos(){
+        try
+        {
+            TableRow tr;
+            limpiarRows(tblRechazos,1);
+            int textSize=12;
+            JSONArray json=dtRechazos;
+            TextView rechazo,fecha;
+
+
+            if(dtRechazos != null) {
+
+                if(dtRechazos.length() > 0) {
+                    for (int i = 0; i < json.length(); i++) {
+                        JSONObject obj = json.getJSONObject(i);
+
+                        String Rechazo = obj.getString("MotivoRechazo");
+                        String Fecha = obj.getString("FechaRechazo");
+                        tr = new TableRow(this);
+
+                    /*
+                    tr.setId(idNesteo[0]);
+                    tr.setTag(currentIndex);
+
+
+
+                tr.setId(i);
+                tr.setTag(NumeroParte);
+                tr.setFocusableInTouchMode(true);
+                tr.setFocusable(true);
+
+                */
+                        tr.setBackgroundResource(R.drawable.selector);
+                /*
+                tr.setOnClickListener(this);
+                tr.setOnFocusChangeListener(this);
+                   */
+
+                        rechazo = new TextView(this);
+                        rechazo.setText(Rechazo);
+                        rechazo.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                        rechazo.setPadding(5, 5, 5, 5);
+                        rechazo.setTextSize(textSize);
+                        rechazo.setGravity(Gravity.CENTER);
+                        tr.addView(rechazo);
+
+
+                        fecha = new TextView(this);
+                        fecha.setText(Fecha);
+                        fecha.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                        fecha.setPadding(5, 5, 5, 5);
+                        fecha.setTextSize(textSize);
+                        fecha.setGravity(Gravity.CENTER);
+                        tr.addView(fecha);
+
+
+                        tblRechazos.addView(tr, new TableLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                        // Add the TableRow to the TableLayout
+
+                    }
+                }
+            }
+
+            JSONArray datm= new JSONArray();
+            JSONObject obj= new JSONObject();
+            obj.put("idMaterial",String.valueOf(nInstancia.IdMaterial()));
+            obj.put("idEstacionRuta",nInstancia.IdEstacionRuta());
+            datm.put(obj);
+
+            ConsultaDatosGenerales(nInstancia.Liga() + "ConsultaGenerica", datm.toString(),"sptabletConsultaInfoGeneral");
+
+
+
+
+        }
+        catch(Exception e){
+            nInstancia.Message(e.getMessage());
+            nInstancia.Exito(false);
+            e.printStackTrace();
+        }
+    }
+
+    private void ConsultaDatosGenerales(String url,String datos,String storeProcedure){
+
+        JsonArrayRequest sr = new JsonArrayRequest(url + "?dato="+datos+"&storeProcedure="+storeProcedure, new Response.Listener<JSONArray>() {
+            @Override
+            public void onResponse(JSONArray response) {
+
+                if(response.length() > 0) {
+
+
+                    dtDatosGenerales=response;
+
+                }
+                else {
+
+
+                    dtDatosGenerales=null;
+                    nInstancia.Message(Mensajes.get("MSGQUERY1"));
+
+                }
+
+
+                CargarNotaIngenieria();
+
+            }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+
+                dtDatosGenerales=null;
+                String message="Conexión débil o sin acceso a internet!";
+
+                if (error instanceof NetworkError) {
+                    message = "No puede conectarse a internet...Por favor verifica la conexión!";
+                } else if (error instanceof ServerError) {
+                    message = "El servidor no esta en linea. Por favor intentelo mas tarde!!";
+                } else if (error instanceof AuthFailureError) {
+                    message = "Fallo en la autenticación...Por favor verifica la conexión!";
+                } else if (error instanceof ParseError) {
+                    message = "Fallo al enlazar la informacion! Por favor intentelo mas tarde!!";
+                } else if (error instanceof NoConnectionError) {
+                    message = "No puede conectarse a internet...Por favor verifica la conexión!!";
+                } else if (error instanceof TimeoutError) {
+                    message = "Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.";
+                }
+
+
+                nInstancia.Message(message);
+
+
+                //Entorno.MostrarMensajeCorto(message,principal.this);
+
+            }
+        }){
+        };
+
+        sr.setRetryPolicy(new DefaultRetryPolicy(
+                DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 15,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+
+        ServicioJSON.getInstance().addToRequestQueue(sr);
+
+    }
+
+    private void CargarNotaIngenieria(){
+
+        try{
+
+
+            if(dtDatosGenerales != null) {
+                JSONObject datos = dtDatosGenerales.getJSONObject(0);
+                ((TextView) findViewById(R.id.txtNotaIngenieria)).setText(datos.getString("notaIngenieria"));
+
+                if(datos.getBoolean("materialSimilar")){
+                    findViewById(R.id.lblMensajeSimilar).setVisibility(View.VISIBLE);
+                }else{
+                    findViewById(R.id.lblMensajeSimilar).setVisibility(View.GONE);
+                }
+            }
+
+            ConsultaDibujo(nInstancia.Liga() + "getDibujo", "normal");
+
+        }
+
+        catch (JSONException ex){
+
+        }
+
+
+    }
+
+    private void ConsultaDibujo(String url, String tamaño) {
+
+        ImageRequest sr = new ImageRequest(url + "?idMaterial=" + claveMaterial + "&Tamaño=" + tamaño, new Response.Listener<Bitmap>() {
+            @Override
+            public void onResponse(Bitmap response) {
+
+                //  image=response;
+                imgDibujo.setImageBitmap(response);
+
+                if(progeso != null){
+                    if(progeso.isShowing()){
+                        progeso.dismiss();
+                    }
+                }
+
+
+
+            }
+        }, 0, 0, ImageView.ScaleType.CENTER_CROP, Bitmap.Config.RGB_565,
+
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+
+
+                        String message = "Conexión débil o sin acceso a internet!";
+
+                        if (error instanceof NetworkError) {
+                            message = "No puede conectarse a internet...Por favor verifica la conexión!";
+                        } else if (error instanceof ServerError) {
+                            message = "El servidor no esta en linea. Por favor intentelo mas tarde!!";
+                        } else if (error instanceof AuthFailureError) {
+                            message = "Fallo en la autenticación...Por favor verifica la conexión!";
+                        } else if (error instanceof ParseError) {
+                            message = "Fallo al enlazar la informacion! Por favor intentelo mas tarde!!";
+                        } else if (error instanceof NoConnectionError) {
+                            message = "No puede conectarse a internet...Por favor verifica la conexión!!";
+                        } else if (error instanceof TimeoutError) {
+                            message = "Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.";
+                        }
+
+                        // Entorno.MostrarMensaje(message,confirmaReimpresionEtiqueta.this);
+
+                    }
+                }) {
+        };
+
+        sr.setRetryPolicy(new DefaultRetryPolicy(
+                DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 10,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+
+        if(progeso != null){
+            if(progeso.isShowing()){
+                progeso.dismiss();
+            }
+        }
+
+        ServicioJSON.getInstance().addToRequestQueue(sr);
+    }
+
+    private void GuardarProduccion(){
+
+       try{
+
+           if(nppiezaTermianda.getValue() + nppiezascrap.getValue() < cantidad) {
+
+            op=evento.GuardarProduccionCorte;
+            JSONArray param = new JSONArray();
+            JSONObject obj = new JSONObject();
+            obj.put("idMaterial", nInstancia.IdMaterial());
+            obj.put("idEstacionRuta", nInstancia.IdEstacionRuta());
+            obj.put("idPlanProduccion", nInstancia.IdPlanProducion());
+            obj.put("secuenciaProduccion", nInstancia.SecuenciaPlan());
+            obj.put("piezasok", nppiezaTermianda.getValue());
+            obj.put("piezasScrap", nppiezascrap.getValue());
+            obj.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
+            param.put(obj);
+            Consulta(nInstancia.Liga() + "ConsultaGenerica",  param.toString(),"sptabletGuardarDatosFabricacion", this);
+
+            }
+
+             else
+               Entorno.MostrarMensajeCorto(Entorno.Mensajes.get("MSGQUERY11"),this);
+       }
+
+       catch (JSONException ex){
+             nInstancia.Message(ex.getMessage());
+             nInstancia.Exito(false);
+       }
+    }
+
+    private void GuardarProduccionFin(final String url, final String storeProcedure, final String datos){
+
+        mThread = new Thread() {
+            @Override
+            public void run() {
+
+                JsonArrayRequest sr = new JsonArrayRequest(url + "?storeProcedure=" + storeProcedure + "&dato=" + datos, new Response.Listener<JSONArray>() {
+                    @Override
+                    public void onResponse(JSONArray response) {
+
+
+                        try{
+
+                            if(response.getJSONObject(0).getInt("exito")==1){
+
+                                JSONArray param = new JSONArray();
+                                JSONObject dato = new JSONObject();
+                                dato.put("idPlanProduccion", nInstancia.IdPlanProducion());
+                                dato.put("idEstacionRuta", nInstancia.IdEstacionRuta());
+                                dato.put("secuenciaProduccion", nInstancia.SecuenciaPlan());
+                                dato.put("idRegistroTurno", nInstancia.IdRegistroTurno());
+                                dato.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
+                                dato.put("idTipoRegistro", 2);
+                                dato.put("idUsuario", nInstancia.IdUsuario());
+                                dato.put("tipoFecha", "FIN");
+                                param.put(dato);
+                                Registrar(nInstancia.Liga() + "ConsultaGenerica", param.toString(), "sptabletRegistrarProduccion");
+                            }
+                            else{
+                              nInstancia.Message(response.getJSONObject(0).getString("mensaje"));
+                              nInstancia.Exito(false);
+                             }
+
+                            }catch (JSONException ex){
+
+                            nInstancia.Exito(false);
+                            nInstancia.Message(ex.getMessage());
+
+                            if(pd != null){
+                                if(pd.isShowing()){
+                                    pd.dismiss();
+                                }
+                            }
+
+                        }
+
+
+
+                    }
+                }, new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+
+
+                        String message = "Conexión débil o sin acceso a internet!";
+
+                        if (error instanceof NetworkError) {
+                            message = "No puede conectarse a internet...Por favor verifica la conexión!";
+                        } else if (error instanceof ServerError) {
+                            message = "El servidor no esta en linea. Por favor intentelo mas tarde!!";
+                        } else if (error instanceof AuthFailureError) {
+                            message = "Fallo en la autenticación...Por favor verifica la conexión!";
+                        } else if (error instanceof ParseError) {
+                            message = "Fallo al enlazar la informacion! Por favor intentelo mas tarde!!";
+                        } else if (error instanceof NoConnectionError) {
+                            message = "No puede conectarse a internet...Por favor verifica la conexión!!";
+                        } else if (error instanceof TimeoutError) {
+                            message = "Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.";
+                        }
+
+                        nInstancia.Exito(false);
+                        nInstancia.Message(message);
+
+                        if(pd != null){
+                            if(pd.isShowing()){
+                                pd.dismiss();
+                            }
+                        }
+                    }
+                }) {
+                };
+
+                sr.setRetryPolicy(new DefaultRetryPolicy(
+                        DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 10,
+                        DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                        DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+
+                ServicioJSON.getInstance().addToRequestQueue(sr);
+
+
+            }
+
+        };
+        mThread.start();
+
+
+
+
+    }
+
+    private void GuardarProduccionFin(){
+
+        try{
+
+            if(nppiezaTermianda.getValue() + nppiezascrap.getValue() <= cantidad) {
+
+
+                JSONArray param = new JSONArray();
+                JSONObject obj = new JSONObject();
+                obj.put("idMaterial", nInstancia.IdMaterial());
+                obj.put("idEstacionRuta", nInstancia.IdEstacionRuta());
+                obj.put("idPlanProduccion", nInstancia.IdPlanProducion());
+                obj.put("secuenciaProduccion", nInstancia.SecuenciaPlan());
+                obj.put("piezasok", nppiezaTermianda.getValue());
+                obj.put("piezasScrap", nppiezascrap.getValue());
+                obj.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
+                param.put(obj);
+                GuardarProduccionFin(nInstancia.Liga() + "ConsultaGenerica", "sptabletGuardarDatosFabricacion" ,param.toString());
+
+            }
+
+            else {
+               // Entorno.MostrarMensajeCorto(Entorno.Mensajes.get("MSGQUERY11"), this);
+                nInstancia.Message(Entorno.Mensajes.get("MSGQUERY11"));
+                nInstancia.Exito(false);
+
+                if(pd != null){
+                    if(pd.isShowing()){
+                        pd.dismiss();
+                    }
+                }
+            }
+        }
+
+        catch (JSONException ex){
+            nInstancia.Message(ex.getMessage());
+            nInstancia.Exito(false);
+        }
+    }
+
+    private void GuardaRegistroFin(){
+
+
+        nInstancia.Exito(false);
+        pd = new ProgressDialog(this);
+        pd.setMessage("Cargando ...");
+        pd.setTitle("Guardando información");
+        pd.setOnDismissListener(this);
+        pd.setCancelable(false);
+
+        pd.show();
+
+
+        mThread = new Thread() {
+            @Override
+            public void run() {
+
+
+
+                    op = evento.fin;
+
+                    GuardarProduccionFin();
+
+            }
+        };
+
+        mThread.start();
+
+
+
+
+    }
+
+
+    //endregion
+
+    //region Eventos
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        setTitle(Entorno.title);
+        setTheme(Entorno.theme);
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_corte);
+        InicializarDatos();
+
+    }
+
+    public void onClick(View view) {
+
+        if(findViewById(R.id.btnGuardar)==view){
+            GuardarProduccion();
+        }
+
+        else if(view==findViewById(R.id.btnParo)){
+
+            nInstancia.Pantalla(OpcionPantalla.IC.toString());
+            op=evento.paros;
+            Intent pop = new Intent(Corte.this, RegistrarParo.class);
+            startActivityForResult(pop,2);
+
+        }
+        else if(view==findViewById(R.id.btnFinCorte)){
+
+            op=evento.confirmarfin;
+            showpop("Estas seguro que deseas finalizar el registro de producción, ¿Desea continuar?");
+
+        }
+
+        else  if(view==btnSi){
+            nInstancia.Exito(true);
+            popConfirmacionOperacion.dismiss();
+        }
+
+
+        else if (view==btnNo){
+            nInstancia.Exito(false);
+            popConfirmacionOperacion.dismiss();
+        }
+
+        else if(view==findViewById(R.id.btnRegresar)){
+            op=evento.regresar;
+            showpop("Estas seguro que deseas regresar, ¿Desea continuar?");
+        }
+
+        else if(view==findViewById(R.id.btnPlan)){
+
+            nInstancia.Pantalla(OpcionPantalla.IC.toString());
+            Intent pop = new Intent(Corte.this, PlanTrabajo.class);
+            startActivityForResult(pop,3);
+
+        }
+
+        else if(view==findViewById(R.id.btnpdf)){
+
+            op=evento.consultaPDF;
+            GetPDF(nInstancia.IdMaterial(),3,this,"sptabletConsultaTipoPDF");
+        }
+
+        else if(view==findViewById(R.id.btn3d)){
+            op=evento.consultaPDF;
+            GetPDF(nInstancia.IdMaterial(),7,this,"sptabletConsultaTipoPDF");
+        }
+
+        else if(view==findViewById(R.id.lblMensajeSimilar)){
+            op=evento.consultaPDF;
+            GetPDF(nInstancia.IdMaterial(),9,this,"sptabletConsultaTipoPDF");
+        }
+
+
+    }
+
+    @Override
+    public void onChronometerTick(Chronometer chronometer) {
+
+    }
+
+    @Override
+    public void onDismiss(final DialogInterface dialog) {
+        super.onDismiss(dialog);
+        final Activity activity = MainActivity.getInstance();
+        if (activity instanceof DialogInterface.OnDismissListener) {
+            ((DialogInterface.OnDismissListener) activity).onDismiss(dialog);
+
+            if(op == evento.GuardarProduccionCorte){
+
+                if(!nInstancia.Exito()){
+
+                    Entorno.MostrarMensajeCorto(nInstancia.Message(),this);
+                }else {
+
+                    try {
+                        dtCantidad = nInstancia.DsDatos();
+                        cantidad = dtCantidad.getJSONObject(0).getInt("cantidadPiezas");
+                        txtCantidad.setText(dtCantidad.getJSONObject(0).getString("cantidadPiezas"));
+                        nppiezascrap.setMaxValue(dtCantidad.getJSONObject(0).getInt("cantidadPiezas"));
+                        nppiezaTermianda.setMaxValue(dtCantidad.getJSONObject(0).getInt("cantidadPiezas"));
+                        nppiezascrap.setValue(0);
+                        nppiezaTermianda.setValue(0);
+
+                    }catch (JSONException ex){
+
+                        Entorno.MostrarMensajeCorto(ex.getMessage(),this);
+                    }
+                }
+
+
+            }
+
+            else if(op==evento.fin){
+
+                if(nInstancia.Exito()){
+                    nInstancia.Pantalla(OpcionPantalla.PLN.toString());
+                    finish();
+                    Intent pop = new Intent(this, PlanTrabajo.class);
+                    startActivity(pop);
+                }else{
+
+                    Entorno.MostrarMensajeCorto(nInstancia.Message(),this);
+                }
+
+            }
+
+            else if(op==evento.confirmarfin){
+
+                if(nInstancia.Exito()){
+                    GuardaRegistroFin();
+                }
+            }
+
+            else if(op==evento.regresar){
+
+                if(nInstancia.Exito()) {
+
+                    pd = new ProgressDialog(this);
+                    pd.setMessage("Cargando ...");
+                    pd.setTitle("Consultando información");
+                    pd.setOnDismissListener(this);
+                    pd.setCancelable(false);
+
+                    pd.show();
+
+
+                    mThread = new Thread() {
+                        @Override
+                        public void run() {
+
+
+                            if(Entorno.idTipoRegistroPendiente > 0){
+
+                                op=evento.setup;
+                                Regresar(OpcionPantalla.PLN.toString());
+                            }
+
+                            else{
+
+                                op=evento.setup;
+                                Regresar(OpcionPantalla.SUP.toString());
+                            }
+
+
+
+                        }
+
+                    };
+                    mThread.start();
+
+
+                }
+
+
+
+            }
+
+            else if(op==evento.setup){
+
+
+                if(nInstancia.Exito()) {
+
+
+                    if(Entorno.idTipoRegistroPendiente > 0){
+
+                        nInstancia.Pantalla(OpcionPantalla.PLN.toString());
+                        Entorno.idTipoRegistroPendiente=0;
+                        Entorno.idParo=0;
+                        finish();
+                        Intent pop = new Intent(Corte.this, PlanTrabajo.class);
+                        startActivity(pop);
+                    }
+                    else
+                        finish();
+                }
+
+                else
+                    Entorno.MostrarMensajeCorto(nInstancia.Message(),this);
+            }
+
+
+
+
+            else  if(op == evento.consultaPDF){
+
+                if(!nInstancia.Exito()){
+
+                    Entorno.MostrarMensajeCorto(nInstancia.Message(),this);
+                }
+
+
+            }
+
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+
+        try{
+
+            if(requestCode==2)
+            {
+
+                if(resultCode == 1) {
+
+                    JSONArray param=new JSONArray();
+                    JSONObject obj= new JSONObject();
+                    obj.put("idPlanProduccion",nInstancia.IdPlanProducion());
+                    obj.put("idEstacionRuta",nInstancia.IdEstacionRuta());
+                    obj.put("secuenciaProduccion",nInstancia.SecuenciaPlan());
+                    obj.put("idUsuario",nInstancia.IdUsuario());
+                    obj.put("pantalla", OpcionPantalla.IC);
+                    param.put(obj);
+                    consultaParosRegistrados(nInstancia.Liga() + "ConsultaGenerica", "sptabletConsultaParoProduccion", param.toString());
+
+                }
+            }
+
+
+
+        }catch (JSONException ex){
+
+
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+
+    }
+
+    //endregion
+
+}

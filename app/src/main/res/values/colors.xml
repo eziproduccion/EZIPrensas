@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#008577</color>
+    <color name="colorPrimaryDark">#00574B</color>
+    <color name="colorAccent">#D81B60</color>
+
+    <color name="colorblanco">#FFFFFF</color>
+    <color name="colorpressed">#4FC3F7</color>
+    <color name="colordefault">#0277BD</color>
+    <color name="coloText">#086A87</color>
+    <color name="coloNegro">#000000</color>
+    <color name="colorBarraConfirmacion">#e9edf6</color>
+    <color name="fondoconfirmacion">#f8f8ff</color>
+    <color name="white">#a04a9ac2</color>
+    <color name="focuse">#d208779f</color>
+    <color name="fondoBotonPressed">#61cdff</color>
+    <color name="fondoButtonNormal">#a6a8a6</color>
+    <color name="green">#d1479147</color>
+    <color name="rojo">#FF0000</color>
+</resources>

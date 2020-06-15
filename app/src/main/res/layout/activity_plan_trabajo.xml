@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="utf-8"?>
+<android.support.constraint.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".PlanTrabajo">
+
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        tools:ignore="MissingConstraints">
+
+
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                style="@style/CodeFont"
+                android:text="@string/plan"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:layout_marginRight="10dp"
+            android:background="@drawable/round_shape"
+            android:orientation="horizontal"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp">
+
+            <LinearLayout
+                android:layout_marginBottom="5dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_weight="70"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="left"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+
+                        android:text="Operador: " />
+
+
+                    <EditText
+                        android:id="@+id/txtOperador"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginRight="5dp"
+                        android:focusable="false"
+                        android:hint="Nombre"
+                        android:textSize="12sp" />
+
+
+
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+
+                        android:text="Estacion : " />
+
+
+                    <EditText
+                        android:id="@+id/txtEstacion"
+                        android:layout_marginRight="5dp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="false"
+                        android:hint="Estacion"
+                        android:textSize="12sp" />
+
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Plan" />
+
+
+                    <EditText
+                        android:id="@+id/txtPlan"
+                        android:layout_marginRight="10dp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="false"
+                        android:hint="Plan"
+                        android:textSize="12sp" />
+
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:visibility="gone"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="left"
+                    android:orientation="horizontal">
+
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Real" />
+
+
+                    <EditText
+                        android:id="@+id/txtReal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="false"
+                        android:hint="Real"
+                        android:textSize="12sp" />
+
+
+                </LinearLayout>
+
+
+            </LinearLayout>
+
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:weightSum="100"
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:orientation="vertical"
+                android:layout_width="match_parent"
+                android:layout_weight="99"
+                android:layout_height="wrap_content">
+
+
+                <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+                    android:layout_width="fill_parent" android:layout_height="fill_parent"
+                    android:scrollbars="vertical"
+                    android:id="@+id/scrollView2">
+
+                    <HorizontalScrollView
+                        android:layout_width="fill_parent" android:layout_height="fill_parent">
+
+
+                        <TableLayout
+                            android:id="@+id/datosProduccion"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:stretchColumns="*"
+                            android:layout_above="@+id/button2"
+                            android:layout_below="@+id/Tabla"
+                            >
+
+                            <TableRow
+                                android:id="@+id/datosCabecera"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="#6A8091">
+
+                                <TextView
+                                    android:id="@+id/ColumnaSec"
+                                    android:padding="5px"
+                                    android:text="SEC"
+                                    android:layout_gravity="center_horizontal"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="18sp"
+                                    />
+
+
+                                <TextView
+                                    android:id="@+id/ColumnaCant"
+                                    android:layout_gravity="center_horizontal"
+                                    android:textColor="#FFFFFF"
+                                    android:padding="5px"
+                                    android:text="Cantidad"
+                                    android:textSize="18sp"
+                                    />
+
+                                <TextView
+                                    android:id="@+id/ColumnaInicioFin"
+                                    android:layout_gravity="center_horizontal"
+                                    android:textColor="#FFFFFF"
+                                    android:padding="5px"
+                                    android:text="Material"
+                                    android:textSize="18sp"
+                                    />
+
+                                <TextView
+                                    android:id="@+id/ColumnaTiempo"
+                                    android:layout_gravity="center_horizontal"
+                                    android:textColor="#FFFFFF"
+                                    android:padding="5px"
+                                    android:text="Tiempo"
+                                    android:textSize="18sp"
+                                    />
+
+                            </TableRow>
+
+
+
+                        </TableLayout>
+
+                    </HorizontalScrollView>
+
+                </ScrollView>
+
+
+            </LinearLayout>
+
+
+            <LinearLayout
+                android:orientation="vertical"
+                android:layout_width="match_parent"
+                android:layout_weight="1"
+                android:layout_height="wrap_content">
+
+
+
+                <LinearLayout
+
+                    android:orientation="horizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+
+                    <LinearLayout
+                        android:gravity="left"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content">
+
+                        <Button
+                            android:id="@+id/btnFinTurno"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:background="@drawable/select_button"
+                            android:padding="5dp"
+                            android:text="FIN TURNO"
+                            android:onClick="onClick"
+                            android:layout_marginRight="10dp"
+                            android:textColor="@color/select_button_color"
+                            android:textSize="12sp" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:gravity="right"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+
+                        <Button
+                            android:id="@+id/btnparo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:background="@drawable/select_button"
+                            android:padding="5dp"
+                            android:text="Paro"
+                            android:visibility="gone"
+                            android:onClick="onClick"
+                            android:layout_marginRight="10dp"
+                            android:textColor="@color/select_button_color"
+                            android:textSize="12sp" />
+
+
+
+
+                        <Button
+                            android:id="@+id/btnActualizar"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:background="@drawable/select_button"
+                            android:padding="5dp"
+                            android:text="Actualizar"
+                            android:onClick="onClick"
+                            android:layout_marginRight="10dp"
+                            android:textColor="@color/select_button_color"
+                            android:textSize="12sp" />
+
+
+
+                        <Button
+                            android:id="@+id/btnIniciar"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:background="@drawable/select_button"
+                            android:padding="5dp"
+                            android:text="Iniciar"
+                            android:onClick="onClick"
+                            android:layout_marginRight="10dp"
+                            android:textColor="@color/select_button_color"
+                            android:textSize="12sp" />
+
+
+                    </LinearLayout>
+
+
+
+
+
+
+
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+
+
+
+    </LinearLayout>
+
+</android.support.constraint.ConstraintLayout>
