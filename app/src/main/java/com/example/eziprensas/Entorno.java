@@ -60,7 +60,7 @@ import java.util.Map;
 public class Entorno extends AppCompatActivity implements DialogInterface.OnDismissListener, View.OnClickListener {
 
     //region Atributos
-    private String liga,ligaProduccion,planta,usuario,nombreUsuario,message,tagbutton,folioCaptura,directorio2,pantalla;
+    private String liga,ligaProduccion,planta,usuario,contraseña,nombreUsuario,message,tagbutton,folioCaptura,directorio2,pantalla;
     private int idMaterial,idUsuario,idEstacionRuta,idPlanProducion,idRegistroTurno,idRegistroProduccion,secuenciaPlan,idPerfil,idPlanta;
     public static int theme,title,pantallaParo,idParo,idTipoRegistroPendiente,vista;
     private JSONArray dtGenerico,dtSession,dtParametroValue,dtPermisos,dtConfiguracion,dsDatos,dtGafete,dsParos,dsMotivosParo,dtAutoriza;
@@ -196,6 +196,15 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
     public void Usuario(String usuario){
         this.usuario=usuario;
+    }
+
+
+    public String Contraseña(){
+        return this.contraseña;
+    }
+
+    public void Contraseña(String contraseña){
+        this.contraseña=contraseña;
     }
 
     public String NombreUsuario(){

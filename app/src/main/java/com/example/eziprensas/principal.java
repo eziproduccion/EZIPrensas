@@ -84,7 +84,6 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
                 Entorno.MostrarMensajeCorto(Entorno.Mensajes.get("MSGQUERY2"),principal.this);
         }
 
-
         else if (v==findViewById(R.id.btnInfo)){
 
             if(selecionado) {
@@ -102,7 +101,6 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
                 Entorno.MostrarMensajeCorto(Entorno.Mensajes.get("MSGQUERY2"),principal.this);
         }
 
-
         else if (v==findViewById(R.id.btnPlan)){
 
             if(selecionado) {
@@ -113,7 +111,6 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
             }else
                 Entorno.MostrarMensajeCorto(Entorno.Mensajes.get("MSGQUERY2"),principal.this);
         }
-
 
         else if (v==findViewById(R.id.btnRegistrar)){
 
@@ -149,6 +146,21 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
              if(dtProceso !=null && dtPlanta != null){
                  CargarDatos();
              }
+        }
+
+        else if(v==findViewById(R.id.btnMTTO)){
+
+            Intent launchIntent = getPackageManager().getLaunchIntentForPackage("com.mx.ezimetales");
+            if (launchIntent != null) {
+                launchIntent.putExtra("usuario",nInstancia.Usuario());
+                launchIntent.putExtra("contraseña",nInstancia.Contraseña());
+                startActivity(launchIntent);
+            }
+            else {
+
+                Entorno.MostrarMensajeCorto("No se encontró la aplicación de mantenimiento",principal.this);
+
+            }
         }
 
     }
