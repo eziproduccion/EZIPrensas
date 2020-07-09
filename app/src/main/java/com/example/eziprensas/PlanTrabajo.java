@@ -603,42 +603,32 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
             }
 
             else if(op==evento.confirmacion){
-
-
                 if(nInstancia.Exito()) {
                     pd = new ProgressDialog(this);
                     pd.setMessage("Cargando ...");
                     pd.setTitle("Consultando información");
                     pd.setOnDismissListener(this);
                     pd.setCancelable(false);
-
                     pd.show();
-
-
                     mThread = new Thread() {
                         @Override
                         public void run() {
 
                             op = evento.Regresar;
                             Regresar("PRINCIPAL");
-
                         }
 
                     };
                     mThread.start();
                 }
 
-
-
             }
 
             else if(op==evento.Regresar){
 
-
                     Intent intent = new Intent();
                     setResult(2, intent);
                     finish();
-
 
             }
 
@@ -679,9 +669,6 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
 
        // super.onBackPressed();
     }
-
-
-
 
     //endregion
 

@@ -103,6 +103,7 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
         put("MSGQUERY15", "No esta autorizado para continuar");
         put("SETUP_PARO", "Tiene que seleccionar un motivo de paro");
         put("SETUP_PAUSA", "Tiene que realizar un pausado antes de reanudar");
+        put("MSGQUERY16", "Verifique que su gafete este activo en EPS");
 
     }};
 
@@ -1029,9 +1030,11 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
 
 
-                    if(pd.isShowing()) {
-                        pd.dismiss();
-                    }
+                   if(pd != null) {
+                       if (pd.isShowing()) {
+                           pd.dismiss();
+                       }
+                   }
 
 
 

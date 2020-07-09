@@ -69,10 +69,11 @@ public class Autorizacion extends Entorno {
 
         try {
 
-            ((EditText) findViewById(R.id.txtUsuario)).setText(nInstancia.DtGafete().getJSONObject(0).getString("usuarioLogin"));
-            ((EditText) findViewById(R.id.txtNombre)).setText(nInstancia.DtGafete().getJSONObject(0).getString("usuario"));
-            ((EditText) findViewById(R.id.txtPlanta)).setText(nInstancia.DtGafete().getJSONObject(0).getString("planta"));
-
+            if(nInstancia.DtGafete().getJSONObject(0).getInt("exito")==1) {
+                ((EditText) findViewById(R.id.txtUsuario)).setText(nInstancia.DtGafete().getJSONObject(0).getString("usuarioLogin"));
+                ((EditText) findViewById(R.id.txtNombre)).setText(nInstancia.DtGafete().getJSONObject(0).getString("usuario"));
+                ((EditText) findViewById(R.id.txtPlanta)).setText(nInstancia.DtGafete().getJSONObject(0).getString("planta"));
+            }
             if(!mostrarPantalla){
 
                 Intent intent=new Intent();
@@ -138,6 +139,7 @@ public class Autorizacion extends Entorno {
                 JSONObject obj = new JSONObject();
                 obj.put("idUsuario", args[1]);
                 obj.put("clave", args[2]);
+                obj.put("version",getString(R.string.app_version));
                 param.put(obj);
 
 
@@ -286,6 +288,7 @@ public class Autorizacion extends Entorno {
 
                 if(nInstancia.TagButton().equals("btnGafete"))
                 Capturar(nInstancia.FolioCaptura());
+
                 else if(nInstancia.TagButton().equals("validar"))
                  validar(nInstancia.FolioCaptura());
 

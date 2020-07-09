@@ -205,28 +205,43 @@ public class MainActivity extends Entorno implements View.OnClickListener  {
 
                 if(op==evento.gafete){
 
-                    //nicializarDatos();
-
                     if(nInstancia.DtGafete() != null) {
 
                         try {
-                        aux = new JSONArray();
-                        JSONObject obj = new JSONObject();
 
-                        obj.put("usuario", nInstancia.DtGafete().getJSONObject(0).getString("usuarioLogin"));
-                        obj.put("pass", nInstancia.DtGafete().getJSONObject(0).getString("Password"));
-                        nInstancia.Usuario(nInstancia.DtGafete().getJSONObject(0).getString("usuarioLogin"));
-                        nInstancia.Contraseña(nInstancia.DtGafete().getJSONObject(0).getString("Password"));
-                        obj.put("version", getString(R.string.app_version));
-                        aux.put(obj);
-                        op = evento.iniciarSession;
+                        if(nInstancia.DtGafete().getJSONObject(0).getInt("exito")==1) {
+                            aux = new JSONArray();
+                            JSONObject obj = new JSONObject();
 
-                        Iniciar(this, Entorno.getInstance().Liga() + "ConsultaGenerica", aux.toString(), "sptabletConsultaUsuarios");
+                            obj.put("usuario", nInstancia.DtGafete().getJSONObject(0).getString("usuarioLogin"));
+                            obj.put("pass", nInstancia.DtGafete().getJSONObject(0).getString("Password"));
+                            nInstancia.Usuario(nInstancia.DtGafete().getJSONObject(0).getString("usuarioLogin"));
+                            nInstancia.Contraseña(nInstancia.DtGafete().getJSONObject(0).getString("Password"));
+                            obj.put("version", getString(R.string.app_version));
+                            aux.put(obj);
+                            op = evento.iniciarSession;
+
+                            Iniciar(this, Entorno.getInstance().Liga() + "ConsultaGenerica", aux.toString(), "sptabletConsultaUsuarios");
+                        }
+
+
+                        else if(nInstancia.DtGafete().getJSONObject(0).getInt("exito")==0){
+                            Entorno.MostrarMensajeCorto(Entorno.Mensajes.get("MSGQUERY16"), MainActivity.this);
+                            click=false;
+                        }
+
+                        else if(nInstancia.DtGafete().getJSONObject(0).getInt("exito") < 0){
+                            Entorno.MostrarMensajeCorto(nInstancia.DtGafete().getJSONObject(0).getString("mensaje"), MainActivity.this);
+                            click=false;
+                        }
+
+
                         } catch (JSONException e) {
                             e.printStackTrace();
                         }
 
-                    }
+                    }else
+                    click=false;
 
                 }
 

@@ -738,7 +738,15 @@ public class pantallaCalidad extends Entorno {
 
             if(dtDatosGenerales != null) {
                 JSONObject datos = dtDatosGenerales.getJSONObject(0);
+
                 ((TextView) findViewById(R.id.txtNotaIngenieria)).setText(datos.getString("notaIngenieria"));
+                ((TextView) findViewById(R.id.txtContencionCalidad)).setText(datos.getString("contencionCalidad"));
+
+                if(datos.getBoolean("materialSimilar")){
+                    findViewById(R.id.lblMensajeSimilar).setVisibility(View.VISIBLE);
+                }else{
+                    findViewById(R.id.lblMensajeSimilar).setVisibility(View.GONE);
+                }
             }
 
             ConsultaDibujo(nInstancia.Liga() + "getDibujo", "normal");
@@ -760,52 +768,58 @@ public class pantallaCalidad extends Entorno {
 
             dtCriteriosProduccion = new JSONArray();
 
-            for (CheckBox ch : chks) {
+            if(chks != null) {
 
-                propiedad = new JSONObject();
-                propiedad.put("idRegistroTurno", nInstancia.IdRegistroTurno());
-                propiedad.put("idPlanProduccion",nInstancia.IdPlanProducion());
-                propiedad.put("idEstacionRuta",nInstancia.IdEstacionRuta());
-                propiedad.put("SecuenciaProduccion",nInstancia.SecuenciaPlan());
-                propiedad.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
-                propiedad.put("idUsuario",nInstancia.IdUsuario());
-                propiedad.put("idTipoCheck",1);
-                propiedad.put("idCheckList",ch.getTag().toString());
-                propiedad.put("idMaterial",nInstancia.IdMaterial());
-                propiedad.put("idTipoInspeccion",1);
-                if(ch.isChecked()){
-                    propiedad.put("valor","SI");
+                for (CheckBox ch : chks) {
+
+                    propiedad = new JSONObject();
+                    propiedad.put("idRegistroTurno", nInstancia.IdRegistroTurno());
+                    propiedad.put("idPlanProduccion", nInstancia.IdPlanProducion());
+                    propiedad.put("idEstacionRuta", nInstancia.IdEstacionRuta());
+                    propiedad.put("SecuenciaProduccion", nInstancia.SecuenciaPlan());
+                    propiedad.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
+                    propiedad.put("idUsuario", nInstancia.IdUsuario());
+                    propiedad.put("idTipoCheck", 1);
+                    propiedad.put("idCheckList", ch.getTag().toString());
+                    propiedad.put("idMaterial", nInstancia.IdMaterial());
+                    propiedad.put("idTipoInspeccion", 1);
+                    if (ch.isChecked()) {
+                        propiedad.put("valor", "SI");
+                    } else {
+                        propiedad.put("valor", "NO");
+                    }
+                    propiedad.put("pantalla", Entorno.OpcionPantalla.SUP.toString());
+                    propiedad.put("estatus", estatus);
+                    propiedad.put("calidad", true);
+
+                    dtCriteriosProduccion.put(propiedad);
+
                 }
-                else{
-                    propiedad.put("valor","NO");
-                }
-                propiedad.put("pantalla", Entorno.OpcionPantalla.SUP.toString());
-                propiedad.put("estatus",estatus);
-                propiedad.put("calidad",true);
-
-                dtCriteriosProduccion.put(propiedad);
-
             }
 
-            for (EditText txt : textos) {
+            if(textos != null) {
 
-                propiedad = new JSONObject();
-                propiedad.put("idRegistroTurno", nInstancia.IdRegistroTurno());
-                propiedad.put("idPlanProduccion",nInstancia.IdPlanProducion());
-                propiedad.put("idEstacionRuta",nInstancia.IdEstacionRuta());
-                propiedad.put("SecuenciaProduccion",nInstancia.SecuenciaPlan());
-                propiedad.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
-                propiedad.put("idUsuario",nInstancia.IdUsuario());
-                propiedad.put("idTipoCheck",2);
-                propiedad.put("idCheckList",txt.getTag().toString());
-                propiedad.put("idMaterial",nInstancia.IdMaterial());
-                propiedad.put("idTipoInspeccion",1);
-                propiedad.put("valor",txt.getText().toString());
-                propiedad.put("pantalla", Entorno.OpcionPantalla.SUP.toString());
-                propiedad.put("estatus",estatus);
-                propiedad.put("calidad",true);
+                for (EditText txt : textos) {
 
-                dtCriteriosProduccion.put(propiedad);
+                    propiedad = new JSONObject();
+                    propiedad.put("idRegistroTurno", nInstancia.IdRegistroTurno());
+                    propiedad.put("idPlanProduccion", nInstancia.IdPlanProducion());
+                    propiedad.put("idEstacionRuta", nInstancia.IdEstacionRuta());
+                    propiedad.put("SecuenciaProduccion", nInstancia.SecuenciaPlan());
+                    propiedad.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
+                    propiedad.put("idUsuario", nInstancia.IdUsuario());
+                    propiedad.put("idTipoCheck", 2);
+                    propiedad.put("idCheckList", txt.getTag().toString());
+                    propiedad.put("idMaterial", nInstancia.IdMaterial());
+                    propiedad.put("idTipoInspeccion", 1);
+                    propiedad.put("valor", txt.getText().toString());
+                    propiedad.put("pantalla", Entorno.OpcionPantalla.SUP.toString());
+                    propiedad.put("estatus", estatus);
+                    propiedad.put("calidad", true);
+
+                    dtCriteriosProduccion.put(propiedad);
+                }
+
             }
 
             op=evento.Aceptar;
@@ -983,16 +997,14 @@ public class pantallaCalidad extends Entorno {
 
                 if(nInstancia.Exito()){
 
-                    if(Entorno.idTipoRegistroPendiente > 0){
+                    pd = new ProgressDialog(this);
+                    pd.setMessage("Cargando ...");
+                    pd.setTitle("Consultando información");
+                    pd.setOnDismissListener(this);
+                    pd.setCancelable(false);
+                    pd.show();
 
-
-                        pd = new ProgressDialog(this);
-                        pd.setMessage("Cargando ...");
-                        pd.setTitle("Consultando información");
-                        pd.setOnDismissListener(this);
-                        pd.setCancelable(false);
-
-                        pd.show();
+                    if(Entorno.idTipoRegistroPendiente > 0 ){
 
 
                         mThread = new Thread() {
@@ -1000,7 +1012,14 @@ public class pantallaCalidad extends Entorno {
                             public void run() {
 
                                 op=evento.confirmacion;
-                                Regresar(OpcionPantalla.PLN.toString());
+
+                                if(Entorno.idTipoRegistroPendiente==3) {
+                                    Regresar(OpcionPantalla.PLN.toString());
+                                }
+
+                                else{
+                                    Regresar(OpcionPantalla.SUP.toString());
+                                }
 
                             }
 
@@ -1010,8 +1029,21 @@ public class pantallaCalidad extends Entorno {
 
 
                     }
-                    else
-                        finish();
+                    else {
+
+                        mThread = new Thread() {
+                            @Override
+                            public void run() {
+                                op=evento.confirmacion;
+                                Regresar(OpcionPantalla.SUP.toString());
+
+                            }
+
+                        };
+                        mThread.start();
+
+
+                    }
                 }
             }
 
@@ -1034,12 +1066,20 @@ public class pantallaCalidad extends Entorno {
             else if(op==evento.confirmacion){
 
                 if(nInstancia.Exito()){
-                    nInstancia.Pantalla(OpcionPantalla.PLN.toString());
+
+                    Intent pop= null;
+
+                    if(Entorno.idTipoRegistroPendiente == 3) {
+                        nInstancia.Pantalla(OpcionPantalla.PLN.toString());
+                        pop = new Intent(pantallaCalidad.this, PlanTrabajo.class);
+                    }else{
+                        nInstancia.Pantalla(OpcionPantalla.SUP.toString());
+                        pop = new Intent(pantallaCalidad.this, Setup.class);
+                    }
                     Entorno.idTipoRegistroPendiente=0;
                     Entorno.idParo=0;
-                    finish();
-                    Intent pop = new Intent(pantallaCalidad.this, PlanTrabajo.class);
                     startActivity(pop);
+                    finish();
                 }else{
 
 

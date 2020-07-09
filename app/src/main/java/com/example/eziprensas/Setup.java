@@ -238,30 +238,6 @@ public class Setup extends Entorno{
                                 nInstancia.Exito(true);
                                 CrearControles(response);
 
-
-                                try{
-
-                                    JSONArray datm= new JSONArray();
-                                    JSONObject obj= new JSONObject();
-                                    obj.put("idMaterial",String.valueOf(nInstancia.IdMaterial()));
-                                    datm.put(obj);
-
-                                    ConsultaRechazos(nInstancia.Liga() + "ConsultaGenerica", "sptabletConsultaRechazosRemisionNumeroParte", datm.toString());
-
-                                }catch (JSONException ex){
-
-                                    nInstancia.Exito(false);
-                                    nInstancia.Message(ex.getMessage());
-                                    if(progeso != null){
-                                        if(progeso.isShowing()){
-                                            progeso.dismiss();
-                                        }
-                                    }
-                                }
-
-
-
-
                             }
 
                             else{
@@ -275,9 +251,23 @@ public class Setup extends Entorno{
                             nInstancia.Message(Mensajes.get("MSGQUERY1"));
                         }
 
-                        if(progeso != null){
-                            if(progeso.isShowing()){
-                                progeso.dismiss();
+                        try{
+
+                            JSONArray datm= new JSONArray();
+                            JSONObject obj= new JSONObject();
+                            obj.put("idMaterial",String.valueOf(nInstancia.IdMaterial()));
+                            datm.put(obj);
+
+                            ConsultaRechazos(nInstancia.Liga() + "ConsultaGenerica", "sptabletConsultaRechazosRemisionNumeroParte", datm.toString());
+
+                        }catch (JSONException ex){
+
+                            nInstancia.Exito(false);
+                            nInstancia.Message(ex.getMessage());
+                            if(progeso != null){
+                                if(progeso.isShowing()){
+                                    progeso.dismiss();
+                                }
                             }
                         }
 
@@ -661,6 +651,8 @@ public class Setup extends Entorno{
 
         }
         catch(Exception e){
+
+
         }
     }
 
@@ -712,6 +704,12 @@ public class Setup extends Entorno{
 
                 nInstancia.Message(message);
 
+                if(progeso != null){
+                    if(progeso.isShowing()){
+                        progeso.dismiss();
+                    }
+                }
+
 
                 //Entorno.MostrarMensajeCorto(message,principal.this);
 
@@ -749,8 +747,17 @@ public class Setup extends Entorno{
 
         }
 
+
+
         catch (JSONException ex){
 
+        }
+
+
+        if(progeso != null){
+            if(progeso.isShowing()){
+                progeso.dismiss();
+            }
         }
 
 
@@ -764,46 +771,53 @@ public class Setup extends Entorno{
             dtCriteriosProduccion = new JSONArray();
             op=evento.finSetup;
 
-            for (CheckBox ch : chks) {
+            if(chks != null) {
 
-                propiedad = new JSONObject();
-                propiedad.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
-                propiedad.put("idPlanProduccion",nInstancia.IdPlanProducion());
-                propiedad.put("SecuenciaProduccion",nInstancia.SecuenciaPlan());
-                propiedad.put("idUsuario",nInstancia.IdUsuario());
-                propiedad.put("idTipoCheck",1);
-                propiedad.put("idCheckList",ch.getTag().toString());
+                for (CheckBox ch : chks) {
 
-                if(ch.isChecked()){
-                    propiedad.put("valor","SI");
+                    propiedad = new JSONObject();
+                    propiedad.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
+                    propiedad.put("idPlanProduccion", nInstancia.IdPlanProducion());
+                    propiedad.put("SecuenciaProduccion", nInstancia.SecuenciaPlan());
+                    propiedad.put("idUsuario", nInstancia.IdUsuario());
+                    propiedad.put("idMaterial",nInstancia.IdMaterial());
+                    propiedad.put("idEstacionRuta",nInstancia.IdEstacionRuta());
+                    propiedad.put("idTipoCheck", 1);
+                    propiedad.put("idCheckList", ch.getTag().toString());
+
+                    if (ch.isChecked()) {
+                        propiedad.put("valor", "SI");
+                    } else {
+                        propiedad.put("valor", "NO");
+                    }
+
+                    propiedad.put("pantalla", OpcionPantalla.SUP.toString());
+                    propiedad.put("calidad", false);
+
+                    dtCriteriosProduccion.put(propiedad);
+
                 }
-                else{
-                    propiedad.put("valor","NO");
-                }
-
-                propiedad.put("pantalla", OpcionPantalla.SUP.toString());
-                propiedad.put("calidad",false);
-
-                dtCriteriosProduccion.put(propiedad);
-
             }
 
-            for (EditText txt : textos) {
+            if(textos != null) {
+                for (EditText txt : textos) {
 
-                propiedad = new JSONObject();
-                propiedad.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
-                propiedad.put("idPlanProduccion",nInstancia.IdPlanProducion());
-                propiedad.put("SecuenciaProduccion",nInstancia.SecuenciaPlan());
-                propiedad.put("idUsuario",nInstancia.IdUsuario());
-                propiedad.put("idTipoCheck",2);
-                propiedad.put("idCheckList",txt.getTag().toString());
-                propiedad.put("valor",txt.getText().toString());
-                propiedad.put("pantalla", OpcionPantalla.SUP.toString());
-                propiedad.put("calidad",false);
+                    propiedad = new JSONObject();
+                    propiedad.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
+                    propiedad.put("idPlanProduccion", nInstancia.IdPlanProducion());
+                    propiedad.put("SecuenciaProduccion", nInstancia.SecuenciaPlan());
+                    propiedad.put("idUsuario", nInstancia.IdUsuario());
+                    propiedad.put("idMaterial",nInstancia.IdMaterial());
+                    propiedad.put("idEstacionRuta",nInstancia.IdEstacionRuta());
+                    propiedad.put("idTipoCheck", 2);
+                    propiedad.put("idCheckList", txt.getTag().toString());
+                    propiedad.put("valor", txt.getText().toString());
+                    propiedad.put("pantalla", OpcionPantalla.SUP.toString());
+                    propiedad.put("calidad", false);
 
-                dtCriteriosProduccion.put(propiedad);
+                    dtCriteriosProduccion.put(propiedad);
+                }
             }
-
             ValidarSetup(nInstancia.Liga()+"ConsultaGenerica",dtCriteriosProduccion.toString(),"sptabletValidaCriterios");
 
         }catch (JSONException ex){}

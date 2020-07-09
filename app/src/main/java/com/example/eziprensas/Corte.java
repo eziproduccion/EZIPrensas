@@ -1047,6 +1047,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                 }
             }
 
+
             else if(op==evento.regresar){
 
                 if(nInstancia.Exito()) {
@@ -1065,7 +1066,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                         public void run() {
 
 
-                            if(Entorno.idTipoRegistroPendiente > 0){
+                            if(Entorno.idTipoRegistroPendiente == 3 || Entorno.idTipoRegistroPendiente == 2){
 
                                 op=evento.setup;
                                 Regresar(OpcionPantalla.PLN.toString());
@@ -1097,7 +1098,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                 if(nInstancia.Exito()) {
 
 
-                    if(Entorno.idTipoRegistroPendiente > 0){
+                    if(Entorno.idTipoRegistroPendiente == 3 || Entorno.idTipoRegistroPendiente == 2){
 
                         nInstancia.Pantalla(OpcionPantalla.PLN.toString());
                         Entorno.idTipoRegistroPendiente=0;
@@ -1106,8 +1107,19 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                         Intent pop = new Intent(Corte.this, PlanTrabajo.class);
                         startActivity(pop);
                     }
-                    else
+
+                    else{
+
+                        nInstancia.Pantalla(OpcionPantalla.SUP.toString());
+                        Entorno.idTipoRegistroPendiente=0;
+                        Entorno.idParo=0;
                         finish();
+                        Intent pop = new Intent(Corte.this, Setup.class);
+                        startActivity(pop);
+                    }
+
+
+
                 }
 
                 else
