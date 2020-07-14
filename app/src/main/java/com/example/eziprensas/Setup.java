@@ -43,7 +43,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
 
 public class Setup extends Entorno{
 
@@ -53,13 +55,16 @@ public class Setup extends Entorno{
     private TableLayout tblParos,tblRechazos;
     private ImageView imgDibujo;
     private Date fechaInicio;
+    private String[] parametroValores;
     private String claveMaterial;
+    private boolean primeraPieza;
     private JSONArray dtRechazos,dtDatosGenerales,dtParosProduccion,dtCriteriosProduccion;
     private ArrayList<CheckBox> chks;
     private ArrayList<EditText> textos ;
     private LinearLayout layControlesProduccion;
     private ProgressDialog progeso;
     private int idTipoRegistroSiguiente=0;
+    private String idProceso="0";
     private enum evento{
 
         paros,
@@ -68,7 +73,8 @@ public class Setup extends Entorno{
         regresar,
         consultaPDF,
         consultaCalidad,
-        confirmaInsepccion
+        confirmaInsepccion,
+        validarSetup
 
     }
 
@@ -88,6 +94,7 @@ public class Setup extends Entorno{
     }
 
     private void InicializarDatos(){
+       primeraPieza=false;
        tblRechazos=findViewById(R.id.tblRechazos);
        layControlesProduccion=findViewById(R.id.layControles);
        txtNumeroParte=findViewById(R.id.txtNumeroParte);
@@ -118,6 +125,34 @@ public class Setup extends Entorno{
 
         };
         mThread.start();
+
+        try {
+
+        if(nInstancia.DtParametroValue() != null){
+
+            for(int a=0;a < nInstancia.DtParametroValue().length();a++){
+
+                JSONObject obj= null;
+
+                    obj = Entorno.nInstancia.DtParametroValue().getJSONObject(a);
+
+
+                if(obj.getString("Parameter").equals("APK_INSPECCION_1ER_PIEZA")){
+                    if(!obj.getString("ParameterValue").isEmpty()){
+                        parametroValores=obj.getString("ParameterValue").split(",");
+                    }
+                }
+
+            }
+
+            List<String> list = Arrays.asList(parametroValores);
+            if(list.contains(idProceso)){
+                primeraPieza=true;
+            }
+        }
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
 
 
    }
@@ -156,7 +191,7 @@ public class Setup extends Entorno{
           txtNumeroParte.setText(datos.getString("ClaveMaterial"));
           txtCantidad.setText(datos.getString("Cantidad"));
           claveMaterial=datos.getString("ClaveMaterial");
-
+          idProceso= datos.getString("idProceso");
           JSONArray param=new JSONArray();
           JSONObject obj= new JSONObject();
           obj.put("idPlanProduccion",nInstancia.IdPlanProducion());
@@ -256,9 +291,10 @@ public class Setup extends Entorno{
                             JSONArray datm= new JSONArray();
                             JSONObject obj= new JSONObject();
                             obj.put("idMaterial",String.valueOf(nInstancia.IdMaterial()));
+                            obj.put("idEstacionRuta",String.valueOf(nInstancia.IdEstacionRuta()));
                             datm.put(obj);
 
-                            ConsultaRechazos(nInstancia.Liga() + "ConsultaGenerica", "sptabletConsultaRechazosRemisionNumeroParte", datm.toString());
+                            ConsultaRechazos(nInstancia.Liga() + "ConsultaGenerica", "sptabletConsultaRechazosProceso", datm.toString());
 
                         }catch (JSONException ex){
 
@@ -769,7 +805,7 @@ public class Setup extends Entorno{
 
             JSONObject propiedad = new JSONObject();
             dtCriteriosProduccion = new JSONArray();
-            op=evento.finSetup;
+            op=evento.validarSetup;
 
             if(chks != null) {
 
@@ -868,8 +904,10 @@ public class Setup extends Entorno{
                                         alert1.setCanceledOnTouchOutside(false);
                                         alert1.show();
 
-                                        if(pd.isShowing()) {
-                                            pd.dismiss();
+                                        if(pd != null) {
+                                            if (pd.isShowing()) {
+                                                pd.dismiss();
+                                            }
                                         }
 
 
@@ -878,7 +916,17 @@ public class Setup extends Entorno{
 
                                     else {
 
-                                        GuardaRegistroFin(idTipoRegistroSiguiente);
+
+                                        op=evento.consultaCalidad;
+                                        JSONArray param= new JSONArray();
+                                        JSONObject dato= new JSONObject();
+                                        dato.put("idUsuario",nInstancia.IdUsuario());
+                                        dato.put("idPlanProduccion", nInstancia.IdPlanProducion());
+                                        dato.put("idEstacionRuta", nInstancia.IdEstacionRuta());
+                                        dato.put("secuenciaProduccion", nInstancia.SecuenciaPlan());
+                                        dato.put("idTipoInspeccion",1);
+                                        param.put(dato);
+                                        ConsultaSinProgreso(nInstancia.Liga()+"ConsultaGenerica", param.toString(),"sptabletConsultaInspeccion",Setup.this);
 
                                     }
 
@@ -886,8 +934,10 @@ public class Setup extends Entorno{
 
 
                             }else{
-                                if(pd.isShowing()) {
-                                    pd.dismiss();
+                                if(pd != null) {
+                                    if (pd.isShowing()) {
+                                        pd.dismiss();
+                                    }
                                 }
 
                             }
@@ -971,6 +1021,7 @@ public class Setup extends Entorno{
              dato.put("idTipoRegistro", idTipoRegistro);
              dato.put("idUsuario", nInstancia.IdUsuario());
              dato.put("tipoFecha", "FIN");
+             dato.put("Primerapieza",primeraPieza);
              param.put(dato);
              Registrar(nInstancia.Liga() + "ConsultaGenerica", param.toString(), "sptabletRegistrarProduccion");
 
@@ -1021,12 +1072,19 @@ public class Setup extends Entorno{
                     nInstancia.Pantalla(OpcionPantalla.CAL.toString());
                     Intent pop;
 
-                    if(idTipoRegistroSiguiente==1)
-                        pop = new Intent(this, pantallaCalidad.class);
-                    else if(idTipoRegistroSiguiente==3)
+
+                    if(!primeraPieza) {
+                        nInstancia.Pantalla(OpcionPantalla.IC.toString());
                         pop = new Intent(this, Corte.class);
-                    else
-                        pop = new Intent(this, pantallaCalidad.class);
+                    }
+                    else {
+                        if (idTipoRegistroSiguiente == 1)
+                            pop = new Intent(this, pantallaCalidad.class);
+                        else if (idTipoRegistroSiguiente == 3)
+                            pop = new Intent(this, Corte.class);
+                        else
+                            pop = new Intent(this, pantallaCalidad.class);
+                    }
                     startActivity(pop);
                 }
 
@@ -1113,58 +1171,49 @@ public class Setup extends Entorno{
                             }
                             else{
 
+
+
                                 pd = new ProgressDialog(this);
                                 pd.setMessage("Cargando ...");
-                                pd.setTitle("Consultando información");
+                                pd.setTitle("Guardando información");
                                 pd.setOnDismissListener(this);
                                 pd.setCancelable(false);
 
                                 pd.show();
 
-
                                 mThread = new Thread() {
                                     @Override
                                     public void run() {
 
-                                        GuardaRegistroFin(1);
-
+                                        idTipoRegistroSiguiente=1;
+                                        GuardaRegistroFin(idTipoRegistroSiguiente);
                                     }
 
                                 };
                                 mThread.start();
 
-
-
-
-
                             }
                         }
                         else{
 
-
                             pd = new ProgressDialog(this);
                             pd.setMessage("Cargando ...");
-                            pd.setTitle("Consultando información");
+                            pd.setTitle("Guardando información");
                             pd.setOnDismissListener(this);
                             pd.setCancelable(false);
 
                             pd.show();
 
-
                             mThread = new Thread() {
                                 @Override
                                 public void run() {
 
-                                    GuardaRegistroFin(1);
-
+                                    idTipoRegistroSiguiente=1;
+                                    GuardaRegistroFin(idTipoRegistroSiguiente);
                                 }
 
                             };
                             mThread.start();
-
-
-
-
                         }
 
 
@@ -1188,7 +1237,24 @@ public class Setup extends Entorno{
                     idTipoRegistroSiguiente=1;
                 }
 
-                valores();
+                pd = new ProgressDialog(this);
+                pd.setMessage("Cargando ...");
+                pd.setTitle("Guardando información");
+                pd.setOnDismissListener(this);
+                pd.setCancelable(false);
+
+                pd.show();
+
+                mThread = new Thread() {
+                    @Override
+                    public void run() {
+
+
+                        GuardaRegistroFin(idTipoRegistroSiguiente);
+                    }
+
+                };
+                mThread.start();
             }
 
         }
@@ -1241,31 +1307,7 @@ public class Setup extends Entorno{
 
        else if(view==findViewById(R.id.btnFinSetup)){
 
-
-           try{
-
-               op=evento.consultaCalidad;
-               JSONArray param= new JSONArray();
-               JSONObject dato= new JSONObject();
-               dato.put("idUsuario",nInstancia.IdUsuario());
-               dato.put("idPlanProduccion", nInstancia.IdPlanProducion());
-               dato.put("idEstacionRuta", nInstancia.IdEstacionRuta());
-               dato.put("secuenciaProduccion", nInstancia.SecuenciaPlan());
-               dato.put("idTipoInspeccion",1);
-               param.put(dato);
-               Consulta(nInstancia.Liga()+"ConsultaGenerica", param.toString(),"sptabletConsultaInspeccion",Setup.this);
-
-           }
-
-
-
-           catch (JSONException ex){
-               nInstancia.Exito(false);
-               nInstancia.Message(ex.getMessage());
-           }
-
-
-           // valores();
+          valores();
 
        }
 
