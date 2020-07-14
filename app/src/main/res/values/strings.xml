@@ -6,7 +6,7 @@
     <string name="Usuario">Usuario</string>
     <string name="contraseña">Contraseña</string>
     <string name="inicio">Ingresar</string>
-    <string name="app_version">152</string>
+    <string name="app_version">153</string>
     <string name="tPrincipal">Modulo de registro de material</string>
     <string name="conf_continua">Desea continuar con la siguiente operación</string>
     <string name="todo">TODO</string>

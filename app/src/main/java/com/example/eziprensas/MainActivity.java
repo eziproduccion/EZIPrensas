@@ -90,10 +90,17 @@ public class MainActivity extends Entorno implements View.OnClickListener  {
                     try{
 
                         JSONObject obj= nInstancia.DsDatos().getJSONObject(0);
-                        nInstancia.DtGafete();
+
                         nInstancia.IdRegistroTurno(obj.getInt("idRegistroTurno"));
-                        nInstancia.Usuario(txtUsuario.getText().toString());
-                        nInstancia.Contraseña(txtpassword.getText().toString());
+
+                        if( nInstancia.DtGafete() == null) {
+                            nInstancia.Usuario(txtUsuario.getText().toString());
+                            nInstancia.Contraseña(txtpassword.getText().toString());
+                        }
+                        else{
+                            nInstancia.Usuario(nInstancia.DtGafete().getJSONObject(0).getString("usuarioLogin"));
+                            nInstancia.Contraseña(nInstancia.DtGafete().getJSONObject(0).getString("Password"));
+                        }
 
                         if(nInstancia.DtConfiguracion() == null) {
                             Intent i = new Intent(MainActivity.this, principal.class);
@@ -215,8 +222,7 @@ public class MainActivity extends Entorno implements View.OnClickListener  {
 
                             obj.put("usuario", nInstancia.DtGafete().getJSONObject(0).getString("usuarioLogin"));
                             obj.put("pass", nInstancia.DtGafete().getJSONObject(0).getString("Password"));
-                            nInstancia.Usuario(nInstancia.DtGafete().getJSONObject(0).getString("usuarioLogin"));
-                            nInstancia.Contraseña(nInstancia.DtGafete().getJSONObject(0).getString("Password"));
+
                             obj.put("version", getString(R.string.app_version));
                             aux.put(obj);
                             op = evento.iniciarSession;

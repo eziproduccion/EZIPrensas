@@ -246,9 +246,10 @@ public class pantallaCalidad extends Entorno {
                             JSONArray datm= new JSONArray();
                             JSONObject obj= new JSONObject();
                             obj.put("idMaterial",String.valueOf(nInstancia.IdMaterial()));
+                            obj.put("idEstacionRuta",String.valueOf(nInstancia.IdEstacionRuta()));
                             datm.put(obj);
 
-                            ConsultaRechazos(nInstancia.Liga() + "ConsultaGenerica", "sptabletConsultaRechazosRemisionNumeroParte", datm.toString());
+                            ConsultaRechazos(nInstancia.Liga() + "ConsultaGenerica", "sptabletConsultaRechazosProceso", datm.toString());
 
                         }catch (JSONException ex){
 

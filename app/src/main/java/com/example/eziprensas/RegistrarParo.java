@@ -99,7 +99,8 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
 
     private enum evento{
         iniciarParo,
-        finalizarParo
+        finalizarParo,
+        confirmar
     }
 
     private evento op;
@@ -180,7 +181,7 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
                         idParo=0;
 
                         startActivity(pop);
-
+                        finish();
 
                     }
 
@@ -189,6 +190,15 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
                 else
                 {
                     Entorno.MostrarMensajeCorto(nInstancia.Message(),this);
+
+                }
+            }
+
+            else if(op==evento.confirmar){
+
+                if(nInstancia.Exito()){
+
+                    GuardaRegistroProduccion();
 
                 }
             }
@@ -232,17 +242,14 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
         }
 
         if(view==btnSi){
-
-
-            GuardaRegistroProduccion();
-
-
-            //nInstancia.Exito(true);
-            //popConfirmacionOperacion.dismiss();
+            op=evento.confirmar;
+            nInstancia.Exito(true);
+            popConfirmacionOperacion.dismiss();
         }
 
 
         else if (view==btnNo){
+            op=evento.confirmar;
             nInstancia.Exito(false);
             popConfirmacionOperacion.dismiss();
         }

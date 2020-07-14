@@ -199,7 +199,6 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
         this.usuario=usuario;
     }
 
-
     public String Contraseña(){
         return this.contraseña;
     }
@@ -215,7 +214,6 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
     public void NombreUsuario(String nombreUsuario){
         this.nombreUsuario=nombreUsuario;
     }
-
 
     public int IdPlanta(){
         return this.idPlanta;
@@ -1012,6 +1010,8 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
                             }
 
 
+
+
                         }
                         else{
 
@@ -1189,6 +1189,84 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
         };
         mThread.start();
+
+
+
+    }
+
+    public void ConsultaSinProgreso(final String url,final String param,final String storeProcedure,final Context context){
+
+                JsonArrayRequest sr = new JsonArrayRequest(url + "?dato="+param+"&storeProcedure="+storeProcedure, new Response.Listener<JSONArray>() {
+                    @Override
+                    public void onResponse(JSONArray response) {
+
+                        if(response !=null) {
+
+                            if(response.length() > 0) {
+
+                                nInstancia.DsDatos(response);
+                                nInstancia.Exito(true);
+                            }else{
+                                nInstancia.Exito(false);
+                                nInstancia.Message(Mensajes.get("MSGQUERY1"));
+                            }
+
+                        }else{
+
+                            nInstancia.Exito(false);
+                            nInstancia.Message(Mensajes.get("MSGQUERY1"));
+                        }
+
+                        if(pd != null){
+                            if(pd.isShowing()){
+                                pd.dismiss();
+                            }
+                        }
+
+
+                    }
+                }, new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+
+                        nInstancia.Message("Conexión débil o sin acceso a internet!");
+
+                        if (error instanceof NetworkError) {
+                            nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!");
+                        } else if (error instanceof ServerError) {
+                            nInstancia.Message("El servidor no esta en linea. Por favor intentelo mas tarde!!");
+                        } else if (error instanceof AuthFailureError) {
+                            nInstancia.Message("Fallo en la autenticación...Por favor verifica la conexión!");
+                        } else if (error instanceof ParseError) {
+                            nInstancia.Message("Fallo al enlazar la informacion! Por favor intentelo mas tarde!!");
+                        } else if (error instanceof NoConnectionError) {
+                            nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!!");
+                        } else if (error instanceof TimeoutError) {
+                            nInstancia.Message("Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.");
+                        }
+
+
+                        if(pd != null){
+                            if(pd.isShowing()){
+                                pd.dismiss();
+                            }
+                        }
+                        nInstancia.Exito(false);
+
+                    }
+                }){
+                };
+
+                sr.setRetryPolicy(new DefaultRetryPolicy(
+                        DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 10,
+                        DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                        DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+
+                ServicioJSON.getInstance().addToRequestQueue(sr);
+
+
+
 
 
 
