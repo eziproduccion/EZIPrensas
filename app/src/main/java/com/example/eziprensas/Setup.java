@@ -2,26 +2,21 @@ package com.example.eziprensas;
 
 import android.app.Activity;
 import android.app.ProgressDialog;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
-import android.graphics.Color;
 import android.graphics.Typeface;
-import android.os.SystemClock;
 import android.support.v7.app.AlertDialog;
-import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
+import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.Chronometer;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.Spinner;
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
@@ -42,12 +37,15 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
-public class Setup extends Entorno{
+public class Setup extends Entorno implements Chronometer.OnChronometerTickListener {
 
     //region Atributos
     private Chronometer cronometro;
@@ -55,16 +53,20 @@ public class Setup extends Entorno{
     private TableLayout tblParos,tblRechazos;
     private ImageView imgDibujo;
     private Date fechaInicio;
-    private String[] parametroValores;
+    private String[] parametroValores,parametroSetup;
     private String claveMaterial;
-    private boolean primeraPieza;
+    private boolean primeraPieza,validarSetup;
     private JSONArray dtRechazos,dtDatosGenerales,dtParosProduccion,dtCriteriosProduccion;
     private ArrayList<CheckBox> chks;
     private ArrayList<EditText> textos ;
     private LinearLayout layControlesProduccion;
     private ProgressDialog progeso;
-    private int idTipoRegistroSiguiente=0;
+    private int idTipoRegistroSiguiente=0,idMaterial;
     private String idProceso="0";
+    private TextView lblTitulo,lblEstatus;
+
+
+
     private enum evento{
 
         paros,
@@ -74,7 +76,8 @@ public class Setup extends Entorno{
         consultaPDF,
         consultaCalidad,
         confirmaInsepccion,
-        validarSetup
+        validarSetup,
+        Autorizacion
 
     }
 
@@ -95,6 +98,8 @@ public class Setup extends Entorno{
 
     private void InicializarDatos(){
        primeraPieza=false;
+       validarSetup=false;
+       lblEstatus=findViewById(R.id.lblEstatus);
        tblRechazos=findViewById(R.id.tblRechazos);
        layControlesProduccion=findViewById(R.id.layControles);
        txtNumeroParte=findViewById(R.id.txtNumeroParte);
@@ -103,6 +108,7 @@ public class Setup extends Entorno{
        tblParos=findViewById(R.id.tSetupParos);
        cronometro=findViewById(R.id.cronometro);
        cronometro.start();
+       cronometro.setOnChronometerTickListener(this);
        imgDibujo=findViewById(R.id.ImgDibujo);
        CargarDatos();
 
@@ -130,6 +136,12 @@ public class Setup extends Entorno{
 
         if(nInstancia.DtParametroValue() != null){
 
+            String parametroPrimeraPieza="APK_INSPECCION_1ER_PIEZA",paramtetroSetup="APK_LIBERAR_SETUP";
+            if(nInstancia.IdPlanta() != 2){
+                parametroPrimeraPieza= "APK_INSPECCION_1ER_PIEZA_P"+String.valueOf(nInstancia.IdPlanta());
+                paramtetroSetup="APK_LIBERAR_SETUP_P"+String.valueOf(nInstancia.IdPlanta());
+            }
+
             for(int a=0;a < nInstancia.DtParametroValue().length();a++){
 
                 JSONObject obj= null;
@@ -137,18 +149,34 @@ public class Setup extends Entorno{
                     obj = Entorno.nInstancia.DtParametroValue().getJSONObject(a);
 
 
-                if(obj.getString("Parameter").equals("APK_INSPECCION_1ER_PIEZA")){
+                if(obj.getString("Parameter").equals(parametroPrimeraPieza)){
                     if(!obj.getString("ParameterValue").isEmpty()){
                         parametroValores=obj.getString("ParameterValue").split(",");
                     }
                 }
 
+                if(obj.getString("Parameter").equals(paramtetroSetup)){
+                    if(!obj.getString("ParameterValue").isEmpty()){
+                        parametroSetup=obj.getString("ParameterValue").split(",");
+                    }
+                }
+
             }
 
-            List<String> list = Arrays.asList(parametroValores);
-            if(list.contains(idProceso)){
-                primeraPieza=true;
+            if(parametroValores != null) {
+                List<String> list = Arrays.asList(parametroValores);
+                if (list.contains(idProceso)) {
+                    primeraPieza = true;
+                }
             }
+
+            if(parametroSetup != null) {
+                List<String> list2 = Arrays.asList(parametroSetup);
+                if (list2.contains(idProceso)) {
+                    validarSetup = true;
+                }
+            }
+
         }
         } catch (JSONException e) {
             e.printStackTrace();
@@ -188,10 +216,12 @@ public class Setup extends Entorno{
       try {
 
           JSONObject datos=nInstancia.RowEstatusProduccion();
+          lblEstatus.setText("Estatus: "+datos.getString("estatus"));
           txtNumeroParte.setText(datos.getString("ClaveMaterial"));
           txtCantidad.setText(datos.getString("Cantidad"));
           claveMaterial=datos.getString("ClaveMaterial");
           idProceso= datos.getString("idProceso");
+          idMaterial=datos.getInt("idMaterial");
           JSONArray param=new JSONArray();
           JSONObject obj= new JSONObject();
           obj.put("idPlanProduccion",nInstancia.IdPlanProducion());
@@ -465,7 +495,8 @@ public class Setup extends Entorno{
 
                         EditText txt = new EditText(this);
                         txt.setTag(tipoCheck.getString("idCheckList"));
-                        txt.setHint(tipoCheck.getString("Descripcion"));
+                        txt.setHint("                        ");
+                        txt.setInputType(InputType.TYPE_NUMBER_FLAG_DECIMAL);
                         txt.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
                         lay.addView(txt);
                         textos.add(txt);
@@ -541,7 +572,7 @@ public class Setup extends Entorno{
         try
         {
             TableRow tr;
-            limpiarRows(tblRechazos,1);
+            limpiarRows(tblRechazos,0);
             int textSize=12;
             JSONArray json=dtRechazos;
             TextView rechazo,fecha;
@@ -623,7 +654,7 @@ public class Setup extends Entorno{
         try
         {
             TableRow tr;
-            limpiarRows(tblParos,1);
+            limpiarRows(tblParos,0);
             int textSize=12;
             JSONArray json=dtParosProduccion;
             TextView paro,tiempo;
@@ -767,7 +798,6 @@ public class Setup extends Entorno{
 
         try{
 
-
             if(dtDatosGenerales != null) {
                 JSONObject datos = dtDatosGenerales.getJSONObject(0);
                 ((TextView) findViewById(R.id.txtNotaIngenieria)).setText(datos.getString("notaIngenieria"));
@@ -854,6 +884,22 @@ public class Setup extends Entorno{
                     dtCriteriosProduccion.put(propiedad);
                 }
             }
+
+            if(dtCriteriosProduccion.length()==0){
+
+                propiedad = new JSONObject();
+                propiedad.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
+                propiedad.put("idPlanProduccion", nInstancia.IdPlanProducion());
+                propiedad.put("SecuenciaProduccion", nInstancia.SecuenciaPlan());
+                propiedad.put("idUsuario", nInstancia.IdUsuario());
+                propiedad.put("idMaterial",nInstancia.IdMaterial());
+                propiedad.put("idEstacionRuta",nInstancia.IdEstacionRuta());
+                propiedad.put("pantalla", OpcionPantalla.SUP.toString());
+                propiedad.put("calidad", false);
+                dtCriteriosProduccion.put(propiedad);
+
+            }
+
             ValidarSetup(nInstancia.Liga()+"ConsultaGenerica",dtCriteriosProduccion.toString(),"sptabletValidaCriterios");
 
         }catch (JSONException ex){}
@@ -1028,8 +1074,17 @@ public class Setup extends Entorno{
            }
 
           catch (JSONException ex){
+
+              if(pd != null){
+                  if(pd.isShowing()){
+                      pd.dismiss();
+                  }
+              }
+
               nInstancia.Message(ex.getMessage());
               nInstancia.Exito(false);
+
+
            }
 
     }
@@ -1044,7 +1099,10 @@ public class Setup extends Entorno{
         setTheme(Entorno.theme);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_setup);
+        lblTitulo=findViewById(R.id.lbltitulo);
+        lblTitulo.setBackgroundResource(R.color.green);
         InicializarDatos();
+
     }
 
     @Override
@@ -1280,8 +1338,11 @@ public class Setup extends Entorno{
 
        else if(view==findViewById(R.id.btnpdf)){
 
-           op=evento.consultaPDF;
-           GetPDF(nInstancia.IdMaterial(),3,this,"sptabletConsultaTipoPDF");
+           Intent pop = new Intent(Setup.this, verDibujo.class);
+           pop.putExtra("idMaterial",idMaterial);
+           startActivity(pop);
+           //op=evento.consultaPDF;
+           //GetPDF(nInstancia.IdMaterial(),3,this,"sptabletConsultaTipoPDF");
        }
 
        else if(view==findViewById(R.id.btn3d)){
@@ -1289,10 +1350,12 @@ public class Setup extends Entorno{
            GetPDF(nInstancia.IdMaterial(),7,this,"sptabletConsultaTipoPDF");
        }
 
+       /*
        else if(view==findViewById(R.id.lblMensajeSimilar)){
            op=evento.consultaPDF;
            GetPDF(nInstancia.IdMaterial(),9,this,"sptabletConsultaTipoPDF");
        }
+       */
 
        else  if(view==btnSi){
             nInstancia.Exito(true);
@@ -1307,7 +1370,17 @@ public class Setup extends Entorno{
 
        else if(view==findViewById(R.id.btnFinSetup)){
 
-          valores();
+           if(!validarSetup) {
+               valores();
+           }
+           else{
+               op=evento.Autorizacion;
+               nInstancia.TagButton("ProcesoUsuario");
+               nInstancia.BuscarParametro("liberaSetup");
+               Intent pop = new Intent(Setup.this, Autorizacion.class);
+               pop.putExtra("mostrarPantalla", false);
+               startActivityForResult(pop,2);
+           }
 
        }
 
@@ -1327,21 +1400,36 @@ public class Setup extends Entorno{
 
         try{
 
-            if(requestCode==2)
-            {
+            if(op==evento.Autorizacion){
 
-                if(resultCode == 1) {
+                if(resultCode > 0){
 
-                    JSONArray param=new JSONArray();
-                    JSONObject obj= new JSONObject();
-                    obj.put("idPlanProduccion",nInstancia.IdPlanProducion());
-                    obj.put("idEstacionRuta",nInstancia.IdEstacionRuta());
-                    obj.put("secuenciaProduccion",nInstancia.SecuenciaPlan());
-                    obj.put("idUsuario",nInstancia.IdUsuario());
-                    obj.put("pantalla", OpcionPantalla.SUP);
-                    param.put(obj);
-                    consultaParosRegistrados(nInstancia.Liga() + "ConsultaGenerica", "sptabletConsultaParoProduccion", param.toString());
+                    valores();
+                }
 
+                else{
+
+                    Entorno.MostrarMensajeCorto(Mensajes.get("MSGQUERY15"),this);
+
+                }
+            }
+            else {
+
+                if (requestCode == 2) {
+
+                    if (resultCode == 1) {
+
+                        JSONArray param = new JSONArray();
+                        JSONObject obj = new JSONObject();
+                        obj.put("idPlanProduccion", nInstancia.IdPlanProducion());
+                        obj.put("idEstacionRuta", nInstancia.IdEstacionRuta());
+                        obj.put("secuenciaProduccion", nInstancia.SecuenciaPlan());
+                        obj.put("idUsuario", nInstancia.IdUsuario());
+                        obj.put("pantalla", OpcionPantalla.SUP);
+                        param.put(obj);
+                        consultaParosRegistrados(nInstancia.Liga() + "ConsultaGenerica", "sptabletConsultaParoProduccion", param.toString());
+
+                    }
                 }
             }
 
@@ -1358,6 +1446,38 @@ public class Setup extends Entorno{
 
     @Override
     public void onBackPressed() {
+
+    }
+
+    @Override
+    public void onChronometerTick(Chronometer chronometer) {
+
+        try {
+
+
+            String StringFecha= nInstancia.RowEstatusProduccion().getString("FechaFin");
+            //Date mydate =Calendar.getInstance().getTime();
+
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            Date fecha = sdf.parse(StringFecha);
+
+
+            long milliseconds1 = System.currentTimeMillis();
+            long milliseconds2 = fecha.getTime();
+            long diff = milliseconds2 - milliseconds1;
+            long minutes = TimeUnit.MILLISECONDS.toMinutes(diff);
+            if(diff < 0)
+                lblTitulo.setBackgroundResource(R.color.rojo);
+            else if(minutes <= 20)
+                lblTitulo.setBackgroundResource(R.color.amarillo);
+
+
+        } catch (JSONException  e) {
+            e.printStackTrace();
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+
 
     }
 

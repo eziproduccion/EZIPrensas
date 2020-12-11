@@ -20,6 +20,7 @@
             android:layout_height="wrap_content">
 
             <TextView
+                android:id="@+id/lbltitulo"
                 style="@style/CodeFont"
                 android:text="@string/tPrincipal"/>
 
@@ -107,7 +108,7 @@
                             android:id="@+id/textView10"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Tiempo de setup" />
+                            android:text="Tiempo de Producción" />
 
 
                         <Chronometer
@@ -161,7 +162,33 @@
                 </LinearLayout>
 
 
+                <LinearLayout
+                    android:orientation="vertical"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
 
+                    <TextView
+                        android:id="@+id/lblEstatus"
+                        android:text="Estatus:"
+                        android:textSize="20dp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+
+                <LinearLayout
+                    android:orientation="vertical"
+                    android:layout_marginTop="10dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        android:id="@+id/lblPasos"
+                        android:text="Paso 2/3"
+                        android:textSize="20dp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
 
 
             </LinearLayout>
@@ -179,7 +206,7 @@
                     <Button
                         android:id="@+id/btnpdf"
                         android:layout_width="wrap_content"
-                        android:text="PDF"
+                        android:text="VER ANEXOS"
                         android:onClick="onClick"
                         android:layout_height="wrap_content"
                         style="?android:attr/borderlessButtonStyle"
@@ -187,7 +214,7 @@
 
 
                     <Button
-
+                        android:visibility="gone"
                         android:id="@+id/btn3d"
                         android:layout_width="wrap_content"
                         android:text="3D"

@@ -41,60 +41,7 @@ public class configurarserver extends Entorno implements AdapterView.OnItemSelec
     private ProgressDialog progeso;
     private LinearLayout layEstacionTrabajo;
 
-    @Override
-    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
 
-        try {
-
-            if (view != null) {
-                ((TextView) view).setTextColor(Color.BLACK);
-                ((TextView) view).setTextSize(12);
-            }
-
-            if(view != null && dtProceso != null && parent==cboProceso){
-
-                idProceso=dtProceso.getJSONObject(position).getInt("id");
-
-                JSONArray aux = new JSONArray();
-                JSONObject obj = new JSONObject();
-                obj.put("idPlanta",  idPlanta);
-                obj.put("idProceso",idProceso);
-                aux.put(obj);
-
-                ConsultaEstacionRuta(nInstancia.Liga() + "ConsultaGenerica", aux.toString(),"sptabletConsultaEstacionRutaTrabajo");
-
-            }
-
-            else if(view != null && parent==cboPlanta && dtPlanta != null){
-
-                idPlanta=dtPlanta.getJSONObject(position).getInt("id");
-
-                String[] parm= new String[2];
-                parm[0]= nInstancia.Liga()+"ConsultaGenerica";
-                parm[1]= "sptabletConsultaProcesoEstacion";
-                new CargarComboProceso().execute(parm);
-            }
-
-
-            else if(view != null && parent==cboEstacionRuta && dtEstacionRuta != null){
-
-                idEstacionRuta=dtEstacionRuta.getJSONObject(position).getInt("id");
-
-
-            }
-
-        }
-
-        catch (JSONException e) {
-            e.printStackTrace();
-        }
-
-    }
-
-    @Override
-    public void onNothingSelected(AdapterView<?> parent) {
-
-    }
 
     private enum evento{
         conexion,
@@ -239,6 +186,61 @@ public class configurarserver extends Entorno implements AdapterView.OnItemSelec
         startActivity(pop);
     }
 
+    @Override
+    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+
+        try {
+
+            if (view != null) {
+                ((TextView) view).setTextColor(Color.BLACK);
+                ((TextView) view).setTextSize(12);
+            }
+
+            if(view != null && dtProceso != null && parent==cboProceso){
+
+                idProceso=dtProceso.getJSONObject(position).getInt("id");
+
+                JSONArray aux = new JSONArray();
+                JSONObject obj = new JSONObject();
+                obj.put("idPlanta",  idPlanta);
+                obj.put("idProceso",idProceso);
+                aux.put(obj);
+
+                ConsultaEstacionRuta(nInstancia.Liga() + "ConsultaGenerica", aux.toString(),"sptabletConsultaEstacionRutaTrabajo");
+
+            }
+
+            else if(view != null && parent==cboPlanta && dtPlanta != null){
+
+                idPlanta=dtPlanta.getJSONObject(position).getInt("id");
+
+                String[] parm= new String[2];
+                parm[0]= nInstancia.Liga()+"ConsultaGenerica";
+                parm[1]= "sptabletConsultaProcesoEstacion";
+                new CargarComboProceso().execute(parm);
+            }
+
+
+            else if(view != null && parent==cboEstacionRuta && dtEstacionRuta != null){
+
+                idEstacionRuta=dtEstacionRuta.getJSONObject(position).getInt("id");
+
+
+            }
+
+        }
+
+        catch (JSONException e) {
+            e.printStackTrace();
+        }
+
+    }
+
+    @Override
+    public void onNothingSelected(AdapterView<?> parent) {
+
+    }
+
 
 
     //endregion
@@ -316,6 +318,9 @@ public class configurarserver extends Entorno implements AdapterView.OnItemSelec
 
              obj.put("idEstacionRuta",idEstacionRuta);
 
+             obj.put("idProceso",idProceso);
+
+             obj.put("idPlanta",idPlanta);
 
 
             config.put(obj);

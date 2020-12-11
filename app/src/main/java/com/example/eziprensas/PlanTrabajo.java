@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.Chronometer;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TableLayout;
@@ -32,15 +33,54 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.concurrent.TimeUnit;
 
+public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, Chronometer.OnChronometerTickListener {
 
     //region Atributos
+    private  TextView lblTitulo;
     private int index;
+    private Chronometer cronometro;
     private boolean selecionado;
     private TableLayout tblResultados;
     private JSONArray dtPlanTrabajo,dtRegistroProduccion;
     private EditText txtOperador,txtEstacion,txtPlan,txtReal;
+
+    @Override
+    public void onChronometerTick(Chronometer chronometer) {
+        try {
+
+
+            if (dtPlanTrabajo != null) {
+                String StringFecha = dtPlanTrabajo.getJSONObject(0).getString("FechaFin");
+                //Date mydate =Calendar.getInstance().getTime();
+
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                Date fecha = sdf.parse(StringFecha);
+
+
+                long milliseconds1 = System.currentTimeMillis();
+                long milliseconds2 = fecha.getTime();
+                long diff = milliseconds2 - milliseconds1;
+                long minutes = TimeUnit.MILLISECONDS.toMinutes(diff);
+                if (diff < 0)
+                    lblTitulo.setBackgroundResource(R.color.rojo);
+                else if (minutes <= 20)
+                    lblTitulo.setBackgroundResource(R.color.amarillo);
+
+            }
+
+            } catch(JSONException e){
+                e.printStackTrace();
+            } catch(ParseException e){
+                e.printStackTrace();
+            }
+
+    }
+
     private enum evento{
 
         ConsultaPlanTrabajo,
@@ -48,7 +88,9 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
         cerrarSession,
         finTurno,
         confirmacion,
-        Regresar
+        Regresar,
+        Autorizacion,
+        validarPlan
 
 
     }
@@ -92,7 +134,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
             limpiarRows(tblResultados);
             int textSize=12;
 
-            TextView secuencia,cantidad,material,tiempo;
+            TextView secuencia,cantidad,material,tiempo,estatus;
 
             if(dtPlanTrabajo != null) {
                 for (int i = 0; i < dtPlanTrabajo.length(); i++) {
@@ -105,6 +147,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
                     String ClaveMaterial = obj.getString("ClaveMaterial");
                     String Cantidad = obj.getString("Cantidad");
                     String Tiempo = obj.getString("tiempo");
+                    String Estatus=obj.getString("estatus");
 
                     tr = new TableRow(this);
 
@@ -141,8 +184,6 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
                     material.setGravity(Gravity.CENTER);
                     tr.addView(material);  // Adding textView to tablerow.
 
-
-
                     tiempo = new TextView(this);
                     tiempo.setText(Tiempo);
                     tiempo.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
@@ -151,6 +192,13 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
                     tiempo.setGravity(Gravity.CENTER);
                     tr.addView(tiempo);  // Adding textView to tablerow.
 
+                    estatus = new TextView(this);
+                    estatus.setText(Estatus);
+                    estatus.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                    estatus.setPadding(5, 5, 5, 5);
+                    estatus.setTextSize(textSize);
+                    estatus.setGravity(Gravity.CENTER);
+                    tr.addView(estatus);  // Adding textView to tablerow.
 
 
                     tblResultados.addView(tr, new TableLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -176,6 +224,10 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
         txtEstacion=findViewById(R.id.txtEstacion);
         txtPlan=findViewById(R.id.txtPlan);
         txtReal=findViewById(R.id.txtReal);
+        cronometro=findViewById(R.id.cronometro);
+        cronometro.setOnChronometerTickListener(this);
+        cronometro.start();
+
         ConsultaPlan();
 
         if (nInstancia.Pantalla() != null){
@@ -187,6 +239,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
 
                     findViewById(R.id.btnIniciar).setVisibility(View.GONE);
                     findViewById(R.id.btnFinTurno).setVisibility(View.GONE);
+                    findViewById(R.id.btnparo).setVisibility(View.GONE);
 
             }
         }
@@ -220,6 +273,30 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
 
     }
 
+    private void validarPlan(){
+
+        try{
+
+            op=evento.validarPlan;
+            JSONArray param= new JSONArray();
+            JSONObject dato= new JSONObject();
+            dato.put("idEstacionRuta",nInstancia.IdEstacionRuta());
+            dato.put("IdPlanProducion",nInstancia.IdPlanProducion());
+            dato.put("SecuenciaPlan",nInstancia.SecuenciaPlan());
+            dato.put("idMaterial",nInstancia.IdMaterial());
+            dato.put("idUsuario",nInstancia.IdUsuario());
+            param.put(dato);
+
+            Consulta(nInstancia.Liga()+"ConsultaGenerica", param.toString(),"sptabletConsultaPlanActivo",PlanTrabajo.this);
+
+        }
+        catch (JSONException ex){
+            nInstancia.Exito(false);
+            nInstancia.Message(ex.getMessage());
+        }
+
+    }
+
     public void detallePlan(final String url,final String param,final String storeProcedure,final Context context){
 
         nInstancia.Exito(false);
@@ -243,39 +320,25 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
                             if(response.length() > 0) {
 
                                 dtPlanTrabajo=response;
-
                                     nInstancia.Exito(true);
-                                    if(pd != null){
-                                        if(pd.isShowing()){
-                                            pd.dismiss();
-                                        }
-                                    }
 
                             }else{
                                 nInstancia.Exito(false);
                                 nInstancia.Message(Mensajes.get("MSGQUERY1"));
-
-                                if(pd != null){
-                                    if(pd.isShowing()){
-                                        pd.dismiss();
-                                    }
-                                }
                             }
 
                         }else{
 
                             nInstancia.Exito(false);
                             nInstancia.Message(Mensajes.get("MSGQUERY1"));
-
-                            if(pd != null){
-                                if(pd.isShowing()){
-                                    pd.dismiss();
-                                }
-                            }
                         }
 
 
-
+                        if(pd != null){
+                            if(pd.isShowing()){
+                                pd.dismiss();
+                            }
+                        }
 
                     }
                 }, new Response.ErrorListener() {
@@ -392,6 +455,12 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
 
                     }catch (JSONException ex){
 
+                        if(pd != null){
+                            if(pd.isShowing()){
+                                pd.dismiss();
+                            }
+                        }
+
                         nInstancia.Message(ex.getMessage());
                         nInstancia.Exito(false);
 
@@ -400,7 +469,6 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
             };
 
            mThread.start();
-
 
     }
 
@@ -414,6 +482,8 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
         setTheme(Entorno.theme);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_plan_trabajo);
+        lblTitulo=findViewById(R.id.lbltitulo);
+        lblTitulo.setBackgroundResource(R.color.green);
         inicializarDatos();
 
     }
@@ -424,7 +494,19 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
 
             if(selecionado){
 
+                validarPlan();
+                /*
+                if(index==1)
                 GuardaRegistroFin();
+                else{
+
+                    op= evento.Autorizacion;
+                    nInstancia.TagButton("ProcesoUsuario");
+                    nInstancia.BuscarParametro("brincarSecuencia");
+                    Intent pop = new Intent(PlanTrabajo.this, Autorizacion.class);
+                    pop.putExtra("mostrarPantalla", false);
+                    startActivityForResult(pop,2);
+                }*/
 
             }
             else{
@@ -432,7 +514,6 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
                 Entorno.MostrarMensajeCorto(Entorno.Mensajes.get("MSGQUERY2"),this);
 
             }
-
 
         }
 
@@ -632,6 +713,45 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
 
             }
 
+            else  if(op==evento.validarPlan){
+
+                try {
+
+
+                if(nInstancia.DsDatos() != null){
+
+
+                        if(nInstancia.DsDatos().getJSONObject(0).getInt("exito")==1){
+
+                            if(index==1)
+                                GuardaRegistroFin();
+                            else{
+
+                                op= evento.Autorizacion;
+                                nInstancia.TagButton("ProcesoUsuario");
+                                nInstancia.BuscarParametro("brincarSecuencia");
+                                Intent pop = new Intent(PlanTrabajo.this, Autorizacion.class);
+                                pop.putExtra("mostrarPantalla", false);
+                                startActivityForResult(pop,2);
+                            }
+
+                        }else{
+
+                            Entorno.MostrarMensajeCorto(nInstancia.DsDatos().getJSONObject(0).getString("mensaje"),this);
+                        }
+
+
+                }
+
+
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
+
+
+
+            }
+
         }
     }
 
@@ -639,13 +759,26 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
-        if(requestCode==2)
-        {
+        if(op==evento.Autorizacion){
+            if(resultCode > 0){
 
-            if(resultCode == 1) {
+                GuardaRegistroFin();
+            }
+
+            else{
+
+                Entorno.MostrarMensajeCorto(Mensajes.get("MSGQUERY15"),this);
+
+            }
+        }
+        else {
+
+            if (requestCode == 2) {
+
+                if (resultCode == 1) {
 
 
-
+                }
             }
         }
 
@@ -671,8 +804,5 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener {
     }
 
     //endregion
-
-
-
 
 }

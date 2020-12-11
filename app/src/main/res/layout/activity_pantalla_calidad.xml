@@ -160,26 +160,16 @@
 
                 </LinearLayout>
 
-
-
-
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_marginRight="10dp"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content">
-
                 <LinearLayout
                     android:orientation="vertical"
+                    android:layout_gravity="center"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content">
 
                     <Button
                         android:id="@+id/btnpdf"
                         android:layout_width="wrap_content"
-                        android:text="PDF"
+                        android:text="VER ANEXOS"
                         android:onClick="onClick"
                         android:layout_height="wrap_content"
                         style="?android:attr/borderlessButtonStyle"
@@ -187,7 +177,7 @@
 
 
                     <Button
-
+                        android:visibility="gone"
                         android:id="@+id/btn3d"
                         android:layout_width="wrap_content"
                         android:text="3D"
@@ -203,7 +193,9 @@
                 </LinearLayout>
 
 
+
             </LinearLayout>
+
 
             <ScrollView
                 android:layout_width="match_parent"

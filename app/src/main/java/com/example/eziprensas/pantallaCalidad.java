@@ -8,6 +8,7 @@ import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.support.v7.app.AlertDialog;
 import android.os.Bundle;
+import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -53,6 +54,7 @@ public class pantallaCalidad extends Entorno {
     private ArrayList<EditText> textos ;
     private LinearLayout layControlesProduccion;
     private ProgressDialog progeso;
+    private int idMaterial;
     private boolean estatus;
     private enum evento{
 
@@ -158,7 +160,7 @@ public class pantallaCalidad extends Entorno {
             txtNumeroParte.setText(datos.getString("ClaveMaterial"));
             txtCantidad.setText(datos.getString("Cantidad"));
             claveMaterial=datos.getString("ClaveMaterial");
-
+            idMaterial=datos.getInt("idMaterial");
             JSONArray param=new JSONArray();
             JSONObject obj= new JSONObject();
             obj.put("idPlanProduccion",nInstancia.IdPlanProducion());
@@ -442,7 +444,8 @@ public class pantallaCalidad extends Entorno {
 
                         EditText txt = new EditText(this);
                         txt.setTag(tipoCheck.getString("idCheckList"));
-                        txt.setHint(tipoCheck.getString("Descripcion"));
+                        txt.setHint("                        ");
+                        txt.setInputType(InputType.TYPE_NUMBER_FLAG_DECIMAL);
                         txt.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
                         lay.addView(txt);
                         textos.add(txt);
@@ -518,7 +521,7 @@ public class pantallaCalidad extends Entorno {
         try
         {
             TableRow tr;
-            limpiarRows(tblRechazos,1);
+            limpiarRows(tblRechazos,0);
             int textSize=12;
             JSONArray json=dtRechazos;
             TextView rechazo,fecha;
@@ -600,7 +603,7 @@ public class pantallaCalidad extends Entorno {
         try
         {
             TableRow tr;
-            limpiarRows(tblParos,1);
+            limpiarRows(tblParos,0);
             int textSize=12;
             JSONArray json=dtParosProduccion;
             TextView paro,tiempo;
@@ -1111,8 +1114,10 @@ public class pantallaCalidad extends Entorno {
         }
         else if(view==findViewById(R.id.btnpdf)){
 
-            op= evento.consultaPDF;
-            GetPDF(nInstancia.IdMaterial(),3,this,"sptabletConsultaTipoPDF");
+
+            Intent pop = new Intent(pantallaCalidad.this, verDibujo.class);
+            pop.putExtra("idMaterial",idMaterial);
+            startActivity(pop);
         }
 
         else if(view==findViewById(R.id.btn3d)){
@@ -1120,11 +1125,12 @@ public class pantallaCalidad extends Entorno {
             GetPDF(nInstancia.IdMaterial(),7,this,"sptabletConsultaTipoPDF");
         }
 
+        /*
         else if(view==findViewById(R.id.lblMensajeSimilar)){
             op= evento.consultaPDF;
             GetPDF(nInstancia.IdMaterial(),9,this,"sptabletConsultaTipoPDF");
         }
-
+        */
         else  if(view==btnSi){
 
             if(op == evento.Aceptar ||  op == evento.Rechazar){
@@ -1226,4 +1232,5 @@ public class pantallaCalidad extends Entorno {
     }
 
     //endregion
+
 }

@@ -20,6 +20,7 @@
             android:layout_height="wrap_content">
 
             <TextView
+                android:id="@+id/lbltitulo"
                 style="@style/CodeFont"
                 android:text="@string/plan"/>
 
@@ -41,6 +42,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="70"
                 android:orientation="vertical">
+
+
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -128,6 +131,23 @@
                 </LinearLayout>
 
 
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="left"
+                    android:orientation="horizontal">
+
+
+                    <Chronometer
+                        android:id="@+id/cronometro"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="10dp"/>
+
+
+                </LinearLayout>
+
+
             </LinearLayout>
 
 
@@ -207,6 +227,16 @@
                                     android:textSize="18sp"
                                     />
 
+
+                                <TextView
+                                    android:id="@+id/ColumnaEstatus"
+                                    android:layout_gravity="center_horizontal"
+                                    android:textColor="#FFFFFF"
+                                    android:padding="5px"
+                                    android:text="Estatus"
+                                    android:textSize="18sp"
+                                    />
+
                             </TableRow>
 
 
@@ -270,7 +300,7 @@
                             android:background="@drawable/select_button"
                             android:padding="5dp"
                             android:text="Paro"
-                            android:visibility="gone"
+
                             android:onClick="onClick"
                             android:layout_marginRight="10dp"
                             android:textColor="@color/select_button_color"

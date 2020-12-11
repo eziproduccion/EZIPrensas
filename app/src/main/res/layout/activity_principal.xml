@@ -242,6 +242,7 @@
                         android:layout_gravity="center_horizontal"
                         android:background="@drawable/select_button"
                         android:padding="5dp"
+                        android:visibility="gone"
                         android:text="EDITAR"
                         android:layout_marginRight="10dp"
                         android:textColor="@color/select_button_color"
@@ -293,7 +294,7 @@
                         android:textSize="12sp" />
 
                     <Button
-
+                        android:visibility="gone"
                         android:layout_width="wrap_content"
                         android:layout_height="40dp"
                         android:layout_gravity="center_horizontal"

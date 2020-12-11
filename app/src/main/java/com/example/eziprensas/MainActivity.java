@@ -10,11 +10,17 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.text.InputFilter;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.NumberPicker;
+import android.widget.Space;
+import android.widget.Spinner;
+import android.widget.TextView;
 
 
 import com.android.volley.AuthFailureError;
@@ -32,23 +38,27 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-public class MainActivity extends Entorno implements View.OnClickListener  {
+import java.util.ArrayList;
+
+public class MainActivity extends Entorno implements View.OnClickListener, AdapterView.OnItemSelectedListener {
 
     //region Atributos
 
-    private int idUsuario;
+    private int idUsuario,idEstacionRuta;
     boolean click=false;
-    private JSONArray aux= new JSONArray();
+    private JSONArray aux= new JSONArray(),dtEstacionRuta;
     private EditText txtUsuario ;
     private EditText txtpassword;
     private Dialog popConfirmacionOperacion;
     private Button btnSi,btnNo;
+
     private enum evento{
           iniciarSession,
           gafete,
           configurarServer
     }
     private evento op;
+    private Spinner cboEstacionRuta;
 
     //endregion
 
@@ -66,7 +76,9 @@ public class MainActivity extends Entorno implements View.OnClickListener  {
         popConfirmacionOperacion = new Dialog(this);
         txtpassword = findViewById(R.id.txtContraseña);
         txtUsuario = findViewById(R.id.txtUsuario);
-
+        cboEstacionRuta=findViewById(R.id.cboEstacionRuta);
+        cboEstacionRuta.setOnItemSelectedListener(this);
+        InicializarDatos();
 
     }
 
@@ -174,8 +186,6 @@ public class MainActivity extends Entorno implements View.OnClickListener  {
                         Entorno.MostrarMensajeCorto(ex.getMessage(),this);
                     }
 
-
-
                 }
 
 
@@ -259,6 +269,41 @@ public class MainActivity extends Entorno implements View.OnClickListener  {
         }
     }
 
+    @Override
+    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+        try {
+
+            if (view != null) {
+                ((TextView) view).setTextColor(Color.BLACK);
+                ((TextView) view).setTextSize(16);
+            }
+
+            if(view != null && parent==cboEstacionRuta && dtEstacionRuta != null){
+
+                idEstacionRuta=dtEstacionRuta.getJSONObject(position).getInt("id");
+
+                if(idEstacionRuta>0) {
+                    JSONObject obj;
+                    nInstancia.IdEstacionRuta(idEstacionRuta);
+                    nInstancia.DtConfiguracion().getJSONObject(0).put("idEstacionRuta", idEstacionRuta);
+                    Entorno.CreateJson(MainActivity.this,nInstancia.DtConfiguracion().toString(),"configuracionPrensas.json");
+
+                }
+
+            }
+
+        }
+
+        catch (JSONException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public void onNothingSelected(AdapterView<?> parent) {
+
+    }
+
     //endregion
 
     //region Métodos
@@ -289,69 +334,29 @@ public class MainActivity extends Entorno implements View.OnClickListener  {
     }
 
     public void InicializarDatos(){
-        try {
-            if(nInstancia.DsDatos()!= null) {
 
-                JSONObject obj = nInstancia.DsDatos().getJSONObject(0);
-                idUsuario = obj.getInt("idUsuario");
-                if (idUsuario > 0) {
+      try {
+          if (nInstancia.DtConfiguracion() != null) {
 
+              if (nInstancia.DtConfiguracion().getJSONObject(0).getInt("idEstacionRuta") == 0) {
+                  findViewById(R.id.layEstacionTrabajo).setVisibility(View.GONE);
+              }else {
 
-                    op=evento.iniciarSession;
-                    nInstancia.IdUsuario(idUsuario);
-                    nInstancia.IdPlanta(obj.getInt("idPlanta"));
-                    nInstancia.Usuario(obj.getString("usuario"));
-                    nInstancia.Planta(obj.getString("planta"));
+                  JSONArray aux = new JSONArray();
+                  JSONObject obj = new JSONObject();
+                  obj.put("idPlanta",  nInstancia.DtConfiguracion().getJSONObject(0).getInt("idPlanta"));
+                  obj.put("idProceso",nInstancia.DtConfiguracion().getJSONObject(0).getInt("idProceso"));
+                  aux.put(obj);
 
-
-                    JSONArray param= new JSONArray();
-                    JSONObject dato= new JSONObject();
-                    dato.put("parametro",5033);
-                    param.put(dato);
-
-                    Consulta(nInstancia.Liga()+"ConsultaGenerica", param.toString(),"sptabletConsultaParameterValue",MainActivity.this);
+                  ConsultaEstacionRuta(nInstancia.Liga() + "ConsultaGenerica", aux.toString(),"sptabletConsultaEstacionRutaTrabajo");
 
 
-                }
-                else {
-
-                    nInstancia.MostrarMensajeCorto(Entorno.Mensajes.get("MSGSAVE1"),getApplicationContext());
-                    click=false;
-                    if(pd.isShowing()) {
-                        pd.dismiss();
-                        //   mThread.interrupt();
-                    }
-
-                }
-
-            }else
-            {
-                if(nInstancia.Message() != null){
-                    nInstancia.MostrarMensajeCorto(nInstancia.Message(),getApplicationContext());
-                }
-
-                click=false;
-
-                if(pd.isShowing()) {
-                    pd.dismiss();
-                    //   mThread.interrupt();
-                }
-
-            }
-
-
-        } catch (JSONException e) {
-            e.printStackTrace();
-
-            if(pd != null) {
-                if (pd.isShowing()) {
-                    pd.dismiss();
-                    //   mThread.interrupt();
-                }
-            }
-            click=false;
-        }
-
+              }
+          }
+          else{
+              findViewById(R.id.layEstacionTrabajo).setVisibility(View.GONE);
+          }
+      }catch (JSONException ex){}
 
     }
 
@@ -361,12 +366,21 @@ public class MainActivity extends Entorno implements View.OnClickListener  {
 
             if(view==findViewById(R.id.btnInicioSeccion)) {
 
+
                if(txtUsuario.getText().toString().equals("") || txtpassword.getText().toString().equals("")){
 
-
+                   Entorno.MostrarMensajeCorto("Debe de llenar usuario y contraseña para continuar",MainActivity.this);
                }
 
                else {
+
+
+                   if(findViewById(R.id.layEstacionTrabajo).getVisibility()==View.VISIBLE) {
+                       if(idEstacionRuta == 0){
+                           Entorno.MostrarMensajeCorto("Debe seleccionar una estación de trabajo para continuar",MainActivity.this);
+                           return;
+                       }
+                   }
 
                    if (click == false) {
 
@@ -387,6 +401,14 @@ public class MainActivity extends Entorno implements View.OnClickListener  {
             }
 
             else if(view==findViewById(R.id.btnAutorizar)) {
+
+               if(findViewById(R.id.layEstacionTrabajo).getVisibility()==View.VISIBLE) {
+                   if(idEstacionRuta == 0){
+                       Entorno.MostrarMensajeCorto("Debe seleccionar una estación de trabajo para continuar",MainActivity.this);
+                       return;
+                   }
+               }
+
 
                 Entorno.getInstance();
                 op=evento.gafete;
@@ -458,7 +480,65 @@ public class MainActivity extends Entorno implements View.OnClickListener  {
 
     }
 
+    private void ConsultaEstacionRuta(String url,String arr,String storeProcedure){
+
+
+        final ArrayList<combo> world = new ArrayList<combo>();
+        final ArrayList<String> worldlist = new ArrayList<String>();
+
+
+        JsonArrayRequest sr = new JsonArrayRequest(url + "?dato="+arr+"&storeProcedure="+storeProcedure, new Response.Listener<JSONArray>() {
+            @Override
+            public void onResponse(JSONArray response) {
+
+                dtEstacionRuta=response;
+
+                if(dtEstacionRuta != null) {
+
+                    if (dtEstacionRuta.length() > 0) {
+
+                        for (int i = 0; i < response.length(); i++) {
+                            JSONObject jsonobject = null;
+                            try {
+                                jsonobject = response.getJSONObject(i);
+                                combo worldpop = new combo();
+
+                                worldpop.setId(jsonobject.getInt("id"));
+                                worldpop.setNombre(jsonobject.getString("nombre"));
+                                world.add(worldpop);
+                                // Populate spinner with country names
+                                worldlist.add(jsonobject.optString("nombre"));
+                                // Spinner adapter
+
+
+                            } catch (JSONException e) {
+                                e.printStackTrace();
+                            }
+                        }
+
+
+
+                        cboEstacionRuta.setAdapter(new ArrayAdapter<String>(getApplicationContext(), android.R.layout.simple_spinner_dropdown_item, worldlist));
+                    }
+
+                }
+            }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+
+
+            }
+        });
+
+        sr.setRetryPolicy(new DefaultRetryPolicy(
+                DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 2,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+
+        ServicioJSON.getInstance().addToRequestQueue(sr);
+    }
 
     //endregion
-
 }

@@ -7,6 +7,8 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.net.Uri;
+import android.support.v4.content.FileProvider;
 import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -39,8 +41,12 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.File;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.concurrent.TimeUnit;
 
 public class Corte extends Entorno implements Chronometer.OnChronometerTickListener {
 
@@ -48,7 +54,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
 
     private Chronometer cronometro;
     private TableLayout tblcortos;
-    private TextView txtEstatus,txtEvento,txtPausa;
+    private TextView lblTitulo,lblEstatus,lblPaso;
     private Date fechaInicio,fechaFin;
     private NumberPicker nppiezaTermianda,nppiezascrap;
     private EditText txtNumeroParte,txtCantidad;
@@ -60,7 +66,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
     private ArrayList<EditText> textos ;
     private LinearLayout layControlesProduccion;
     private ProgressDialog progeso;
-    private int cantidad;
+    private int cantidad,idMaterial,guardarFin=0;
     private boolean click;
     private enum evento{
 
@@ -72,8 +78,8 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
         setup,
         consultaPDF
 
-    }
 
+    }
     private evento op;
 
     //endregion
@@ -90,7 +96,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
     }
 
     private void InicializarDatos(){
-
+        lblPaso=findViewById(R.id.lblPasos);
         nppiezaTermianda=findViewById(R.id.piezaTerminada);
         nppiezaTermianda.setMaxValue(100);
         nppiezaTermianda.setMinValue(0);
@@ -102,14 +108,13 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
         cronometro=findViewById(R.id.cronometro);
         cronometro.start();
         cronometro.setOnChronometerTickListener(this);
+        lblEstatus=findViewById(R.id.lblEstatus);
         tblRechazos=findViewById(R.id.tblRechazos);
         layControlesProduccion=findViewById(R.id.layControles);
         txtNumeroParte=findViewById(R.id.txtNumeroParte);
         txtCantidad=findViewById(R.id.txtCantidad);
         fechaInicio=new Date();
         tblParos=findViewById(R.id.tSetupParos);
-        cronometro=findViewById(R.id.cronometro);
-        cronometro.start();
         imgDibujo=findViewById(R.id.ImgDibujo);
         CargarDatos();
 
@@ -158,11 +163,13 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
 
         try {
 
+            guardarFin=0;
             JSONObject datos=nInstancia.RowEstatusProduccion();
             txtNumeroParte.setText(datos.getString("ClaveMaterial"));
             //txtCantidad.setText(datos.getString("Cantidad"));
             claveMaterial=datos.getString("ClaveMaterial");
-
+            idMaterial=datos.getInt("idMaterial");
+            lblEstatus.setText("Estatus: "+datos.getString("estatus"));
             JSONArray param=new JSONArray();
             JSONObject obj= new JSONObject();
             obj.put("idMaterial",nInstancia.IdMaterial());
@@ -172,10 +179,9 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
             obj.put("piezasok",nppiezaTermianda.getValue());
             obj.put("piezasScrap",nppiezascrap.getValue());
             obj.put("idRegistroProduccion",nInstancia.IdRegistroProduccion());
+            obj.put("fin",guardarFin);
             param.put(obj);
             ConsultaCantidadPiezas(nInstancia.Liga() + "ConsultaGenerica", "sptabletGuardarDatosFabricacion", param.toString());
-
-
 
         }
 
@@ -255,7 +261,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
         try
         {
             TableRow tr;
-            limpiarRows(tblParos,1);
+            limpiarRows(tblParos,0);
             int textSize=12;
             JSONArray json=dtParosProduccion;
             TextView paro,tiempo;
@@ -339,6 +345,16 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                             txtCantidad.setText(response.getJSONObject(0).getString("cantidadPiezas"));
                             nppiezascrap.setMaxValue(response.getJSONObject(0).getInt("cantidadPiezas"));
                             nppiezaTermianda.setMaxValue(response.getJSONObject(0).getInt("cantidadPiezas"));
+
+                            if(dtCantidad.getJSONObject(0).getInt("pasosTotales") > 0){
+
+                                lblPaso.setText("Paso "+ String.valueOf(dtCantidad.getJSONObject(0).getInt("pasosRegistrados")) + "/"+ String.valueOf(dtCantidad.getJSONObject(0).getInt("pasosTotales")));
+                                lblPaso.setVisibility(View.VISIBLE);
+                            }
+                            else{
+                                lblPaso.setVisibility(View.GONE);
+                            }
+
                             JSONArray param = new JSONArray();
                             JSONObject obj = new JSONObject();
                             obj.put("idPlanProduccion", nInstancia.IdPlanProducion());
@@ -474,7 +490,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
         try
         {
             TableRow tr;
-            limpiarRows(tblRechazos,1);
+            limpiarRows(tblRechazos,0);
             int textSize=12;
             JSONArray json=dtRechazos;
             TextView rechazo,fecha;
@@ -710,7 +726,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
 
        try{
 
-           if(nppiezaTermianda.getValue() + nppiezascrap.getValue() < cantidad) {
+           if(nppiezaTermianda.getValue() + nppiezascrap.getValue() <= cantidad) {
 
             op=evento.GuardarProduccionCorte;
             JSONArray param = new JSONArray();
@@ -722,6 +738,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
             obj.put("piezasok", nppiezaTermianda.getValue());
             obj.put("piezasScrap", nppiezascrap.getValue());
             obj.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
+            obj.put("fin", guardarFin);
             param.put(obj);
             Consulta(nInstancia.Liga() + "ConsultaGenerica",  param.toString(),"sptabletGuardarDatosFabricacion", this);
 
@@ -766,6 +783,13 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                                 Registrar(nInstancia.Liga() + "ConsultaGenerica", param.toString(), "sptabletRegistrarProduccion");
                             }
                             else{
+
+                                if(pd != null){
+                                    if(pd.isShowing()){
+                                        pd.dismiss();
+                                    }
+                                }
+
                               nInstancia.Message(response.getJSONObject(0).getString("mensaje"));
                               nInstancia.Exito(false);
                              }
@@ -844,7 +868,6 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
 
             if(nppiezaTermianda.getValue() + nppiezascrap.getValue() <= cantidad) {
 
-
                 JSONArray param = new JSONArray();
                 JSONObject obj = new JSONObject();
                 obj.put("idMaterial", nInstancia.IdMaterial());
@@ -854,6 +877,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                 obj.put("piezasok", nppiezaTermianda.getValue());
                 obj.put("piezasScrap", nppiezascrap.getValue());
                 obj.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
+                obj.put("fin",guardarFin);
                 param.put(obj);
                 GuardarProduccionFin(nInstancia.Liga() + "ConsultaGenerica", "sptabletGuardarDatosFabricacion" ,param.toString());
 
@@ -873,6 +897,12 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
         }
 
         catch (JSONException ex){
+
+            if(pd != null){
+                if(pd.isShowing()){
+                    pd.dismiss();
+                }
+            }
             nInstancia.Message(ex.getMessage());
             nInstancia.Exito(false);
         }
@@ -911,7 +941,6 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
 
     }
 
-
     //endregion
 
     //region Eventos
@@ -922,6 +951,8 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
         setTheme(Entorno.theme);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_corte);
+        lblTitulo=findViewById(R.id.lbltitulo);
+        lblTitulo.setBackgroundResource(R.color.green);
         InicializarDatos();
 
     }
@@ -929,6 +960,8 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
     public void onClick(View view) {
 
         if(findViewById(R.id.btnGuardar)==view){
+
+            guardarFin=0;
             GuardarProduccion();
         }
 
@@ -942,6 +975,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
         }
         else if(view==findViewById(R.id.btnFinCorte)){
 
+            guardarFin=1;
             op=evento.confirmarfin;
             showpop("Estas seguro que deseas finalizar el registro de producción, ¿Desea continuar?");
 
@@ -972,9 +1006,9 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
         }
 
         else if(view==findViewById(R.id.btnpdf)){
-
-            op=evento.consultaPDF;
-            GetPDF(nInstancia.IdMaterial(),3,this,"sptabletConsultaTipoPDF");
+            Intent pop = new Intent(Corte.this, verDibujo.class);
+            pop.putExtra("idMaterial",idMaterial);
+            startActivity(pop);
         }
 
         else if(view==findViewById(R.id.btn3d)){
@@ -992,7 +1026,27 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
 
     @Override
     public void onChronometerTick(Chronometer chronometer) {
+        try {
 
+
+            String StringFecha= nInstancia.RowEstatusProduccion().getString("FechaFin");
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            Date fecha = sdf.parse(StringFecha);
+            long milliseconds1 = System.currentTimeMillis();
+            long milliseconds2 = fecha.getTime();
+            long diff = milliseconds2 - milliseconds1;
+            long minutes = TimeUnit.MILLISECONDS.toMinutes(diff);
+            if(diff < 0)
+                lblTitulo.setBackgroundResource(R.color.rojo);
+            else if(minutes <= 20)
+                lblTitulo.setBackgroundResource(R.color.amarillo);
+
+
+        } catch (JSONException  e) {
+            e.printStackTrace();
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
     }
 
     @Override
@@ -1007,16 +1061,29 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                 if(!nInstancia.Exito()){
 
                     Entorno.MostrarMensajeCorto(nInstancia.Message(),this);
-                }else {
+                }
+                else {
 
                     try {
+
                         dtCantidad = nInstancia.DsDatos();
                         cantidad = dtCantidad.getJSONObject(0).getInt("cantidadPiezas");
                         txtCantidad.setText(dtCantidad.getJSONObject(0).getString("cantidadPiezas"));
                         nppiezascrap.setMaxValue(dtCantidad.getJSONObject(0).getInt("cantidadPiezas"));
                         nppiezaTermianda.setMaxValue(dtCantidad.getJSONObject(0).getInt("cantidadPiezas"));
+
                         nppiezascrap.setValue(0);
                         nppiezaTermianda.setValue(0);
+
+                        if(dtCantidad.getJSONObject(0).getInt("pasosTotales") > 0){
+
+                            lblPaso.setText("Paso "+ String.valueOf(dtCantidad.getJSONObject(0).getInt("pasosRegistrados")) + "/"+ String.valueOf(dtCantidad.getJSONObject(0).getInt("pasosTotales")));
+                            lblPaso.setVisibility(View.VISIBLE);
+                        }
+                        else{
+                            lblPaso.setVisibility(View.GONE);
+                        }
+
 
                     }catch (JSONException ex){
 

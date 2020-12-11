@@ -2,6 +2,7 @@ package com.example.eziprensas;
 
 import android.app.Activity;
 import android.app.ProgressDialog;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Color;
@@ -242,11 +243,15 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
             if(view != null && parent==cboPlanta && dtPlanta != null){
 
                 idPlanta=dtPlanta.getJSONObject(position).getInt("id");
+                cboPlanta.setEnabled(false);
 
-                String[] parm= new String[2];
-                parm[0]= nInstancia.Liga()+"consultaDatos";
-                parm[1]= "sptabletConsultaProcesoUsuario";
-                new CargarComboProceso().execute(parm);
+                JSONArray array= new JSONArray();
+                JSONObject obj= new JSONObject();
+                obj.put("idPlanta",idPlanta);
+                obj.put("idUsuario",nInstancia.IdUsuario());
+                array.put(obj);
+
+                CargarComboProceso(Entorno.getInstance().Liga() + "ConsultaGenerica", array.toString(), "sptabletConsultaProcesoxPlanta",this);
             }
 
         }
@@ -698,86 +703,101 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
 
     //region Combos
 
-    private class CargarComboProceso extends AsyncTask<String[], Void, Void> {
+    public void CargarComboProceso(final String url,final String param,final String storeProcedure,final Context context){
 
-        @Override
-        protected Void doInBackground(String[]... params) {
-            String[] arr = new String[2];
-            arr = params[0];
-            String url = arr[0].toString();
-            final String datos = arr[1].toString();
+        mThread = new Thread() {
+            @Override
+            public void run() {
 
-            final ArrayList<combo> world = new ArrayList<combo>();
-            final ArrayList<String> worldlist = new ArrayList<String>();
+                final ArrayList<combo> world = new ArrayList<combo>();
+                final ArrayList<String> worldlist = new ArrayList<String>();
+                JsonArrayRequest sr = new JsonArrayRequest(url + "?dato="+param+"&storeProcedure="+storeProcedure, new Response.Listener<JSONArray>() {
+                    @Override
+                    public void onResponse(JSONArray response) {
 
+                        dtProceso = response;
 
-            JsonArrayRequest sr = new JsonArrayRequest(url + "?storeProcedure=" + datos + "&dato1=&dato2="+nInstancia.IdUsuario(), new Response.Listener<JSONArray>() {
-                @Override
-                public void onResponse(JSONArray response) {
-
-                    dtProceso = response;
-
-                    for (int i = 0; i < response.length(); i++) {
-                        JSONObject jsonobject = null;
-                        try {
+                        for (int i = 0; i < response.length(); i++) {
+                            JSONObject jsonobject = null;
+                            try {
 
 
-                            jsonobject = response.getJSONObject(i);
-                            combo worldpop = new combo();
+                                jsonobject = response.getJSONObject(i);
+                                combo worldpop = new combo();
 
-                            worldpop.setId(jsonobject.getInt("id"));
-                            worldpop.setNombre(jsonobject.getString("nombre"));
-                            world.add(worldpop);
-                            // Populate spinner with country names
-                            worldlist.add(jsonobject.optString("nombre"));
-                            // Spinner adapter
+                                worldpop.setId(jsonobject.getInt("id"));
+                                worldpop.setNombre(jsonobject.getString("nombre"));
+                                world.add(worldpop);
+                                // Populate spinner with country names
+                                worldlist.add(jsonobject.optString("nombre"));
+                                // Spinner adapter
 
 
-                        } catch (JSONException e) {
-                            e.printStackTrace();
+                            } catch (JSONException e) {
+                                e.printStackTrace();
+                            }
+
                         }
 
+
+                        cboProceso.setAdapter(new ArrayAdapter<String>(getApplicationContext(), android.R.layout.simple_spinner_dropdown_item, worldlist));
+
+                        if(progeso != null){
+                            if(progeso.isShowing()){
+                                progeso.dismiss();
+                            }
+                        }
+
+
                     }
+                }, new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+
+                        nInstancia.Message("Conexión débil o sin acceso a internet!");
+
+                        if (error instanceof NetworkError) {
+                            nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!");
+                        } else if (error instanceof ServerError) {
+                            nInstancia.Message("El servidor no esta en linea. Por favor intentelo mas tarde!!");
+                        } else if (error instanceof AuthFailureError) {
+                            nInstancia.Message("Fallo en la autenticación...Por favor verifica la conexión!");
+                        } else if (error instanceof ParseError) {
+                            nInstancia.Message("Fallo al enlazar la informacion! Por favor intentelo mas tarde!!");
+                        } else if (error instanceof NoConnectionError) {
+                            nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!!");
+                        } else if (error instanceof TimeoutError) {
+                            nInstancia.Message("Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.");
+                        }
+
+                        if(progeso != null){
+                            if(progeso.isShowing()){
+                                progeso.dismiss();
+                            }
+                        }
 
 
-                    cboProceso.setAdapter(new ArrayAdapter<String>(getApplicationContext(), android.R.layout.simple_spinner_dropdown_item, worldlist));
-
-
-
-                }
-            }, new Response.ErrorListener() {
-                @Override
-                public void onErrorResponse(VolleyError error) {
-
-
-                    if(progeso.isShowing()) {
-                        progeso.dismiss();
-                        //   mThread.interrupt();
                     }
+                }){
+                };
 
-                }
-            });
-
-
-            sr.setRetryPolicy(new DefaultRetryPolicy(
-                    DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 2,
-                    DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-                    DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+                sr.setRetryPolicy(new DefaultRetryPolicy(
+                        DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 10,
+                        DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                        DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
 
 
-            ServicioJSON.getInstance().addToRequestQueue(sr);
+                ServicioJSON.getInstance().addToRequestQueue(sr);
+
+            }
+
+        };
+        mThread.start();
 
 
-            return null;
-        }
 
-        @Override
-        protected void onPostExecute(Void aVoid) {
-            super.onPostExecute(aVoid);
-
-
-        }
     }
+
 
     private class CargarComboPlanta extends AsyncTask<String[], Void, Void> {
 

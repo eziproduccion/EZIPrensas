@@ -2,14 +2,22 @@ apply plugin: 'com.android.application'
 
 android {
     compileSdkVersion 27
+    def keystorePropertiesFile = rootProject.file("keystore.properties")
+    def keystoreProperties = new Properties()
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+
     defaultConfig {
         applicationId "com.example.eziprensas"
         minSdkVersion 19
         targetSdkVersion 27
         versionCode 1
         versionName "1.0"
+        buildConfigField "String", "ACCESS_ISOMETRICO", keystoreProperties["ACCESS_ISOMETRICO"]
+        buildConfigField "String", "ACCESS_CUSTOMERS_DOWNLOAD",keystoreProperties["ACCESS_CUSTOMERS_DOWNLOAD"]
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
+
+
     }
     buildTypes {
         release {
@@ -21,6 +29,7 @@ android {
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation 'com.squareup.picasso:picasso:2.5.2'
     implementation 'com.android.support:appcompat-v7:27.1.1'
     implementation 'com.android.support.constraint:constraint-layout:1.1.0'
     implementation 'com.android.support:design:27.1.1'

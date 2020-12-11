@@ -19,14 +19,15 @@ public class Autorizacion extends Entorno {
 
     //region Atributos
 
-    private String barcode;
+    private String barcode,idProceso;
     private ProgressDialog pd;
     private Thread mThread;
     private boolean cargarCamara,mostrarPantalla;
     private LinearLayout layBotones;
 
     private enum evento{
-        consulta
+        consulta,
+        consultaParametro
     }
 
     private evento op;
@@ -89,6 +90,43 @@ public class Autorizacion extends Entorno {
 
     }
 
+    private void ConsultarParametro(){
+        try {
+
+            int perfilEncontrado=0;
+
+            JSONObject datos=nInstancia.RowEstatusProduccion();
+            idProceso= datos.getString("idProceso");
+            if(nInstancia.DsDatos() != null){
+
+                for(int a=0;a<nInstancia.DsDatos().length();a++){
+
+                    JSONObject obj=nInstancia.DsDatos().getJSONObject(a);
+
+                    if(obj.getString("Parametro").equals(nInstancia.BuscarParametro()) && obj.getInt("idPlanta")==nInstancia.IdPlanta() &&
+                            obj.getString("idProceso").equals(idProceso)
+                    )
+                        perfilEncontrado=obj.getInt("idUsuario");
+
+                }
+
+            }
+
+
+            if(!mostrarPantalla){
+
+                Intent intent=new Intent();
+                setResult(perfilEncontrado,intent);
+                finish();
+            }
+
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+
+
+    }
+
     private void ConsultarPerfil(){
         try {
 
@@ -142,7 +180,6 @@ public class Autorizacion extends Entorno {
                 obj.put("version",getString(R.string.app_version));
                 param.put(obj);
 
-
                 Consulta(nInstancia.Liga() + "ConsultaGenerica", param.toString(), "sptabletConsultaUsuarioGafete",Autorizacion.this);
 
             } catch (JSONException e)
@@ -190,6 +227,39 @@ public class Autorizacion extends Entorno {
         }
 
     }
+
+    private void procesoUsuario(String barcode){
+
+        final String[] args = barcode.split("\\|");
+
+        if(args[0].equals("FE")){
+
+            try{
+
+                op=evento.consultaParametro;
+                JSONArray param = new JSONArray();
+                JSONObject obj = new JSONObject();
+                obj.put("idUsuario", args[1]);
+                obj.put("clave", args[2]);
+                param.put(obj);
+
+
+                Consulta(nInstancia.Liga() + "ConsultaGenerica", param.toString(), "sptabletConsultaParametroUsuario",Autorizacion.this);
+
+            } catch (JSONException e)
+            {
+                Entorno.MostrarMensajeCorto(e.getMessage(),Autorizacion.this);
+            }
+
+        }
+
+        else{
+
+            Entorno.MostrarMensajeCorto(Entorno.Mensajes.get("MSGQUERY12"),Autorizacion.this);
+        }
+
+    }
+
 
     //endregion
 
@@ -266,11 +336,18 @@ public class Autorizacion extends Entorno {
                         ConsultarPerfil();
                     }
 
-
-
                 }
 
 
+            }
+            else if(op == evento.consultaParametro){
+
+                if(!nInstancia.Exito()){
+                    Entorno.MostrarMensajeCorto(nInstancia.Message(),this);
+                }
+                else{
+                    ConsultarParametro();
+                }
             }
 
         }
@@ -291,6 +368,9 @@ public class Autorizacion extends Entorno {
 
                 else if(nInstancia.TagButton().equals("validar"))
                  validar(nInstancia.FolioCaptura());
+
+                else if(nInstancia.TagButton().equals("ProcesoUsuario"))
+                    procesoUsuario(nInstancia.FolioCaptura());
 
             }
 

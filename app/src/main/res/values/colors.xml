@@ -17,4 +17,6 @@
     <color name="fondoButtonNormal">#a6a8a6</color>
     <color name="green">#d1479147</color>
     <color name="rojo">#FF0000</color>
+    <color name="amarillo">#FFFF00</color>
+
 </resources>

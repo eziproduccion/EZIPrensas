@@ -44,7 +44,7 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
 
     //region Atributos
 
-    private int idMotivoParo,index=0;
+    private int idMotivoParo,index=0,idMotivo=0;
     private Chronometer cronometro;
     private LinearLayout layTiempo;
     private Spinner cboMotivoParo;
@@ -215,7 +215,6 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
         inicializarDatos();
     }
 
-
     public void onClick(View view) {
 
         if(view==findViewById(R.id.btnIniciar)){
@@ -317,14 +316,6 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
         mThread.start();
 
 
-
-
-
-
-
-
-
-
     }
 
     private void GuardaRegistroFin(){
@@ -389,70 +380,85 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
         cboMotivoParo=findViewById(R.id.spinParos);
         cboMotivoParo.setOnItemSelectedListener(this);
         findViewById(R.id.btnFinalizar).setVisibility(View.GONE);
-        ConsultaMotivosParo(nInstancia.LigaProduccion()+"GetMotivosParo");
 
+        try {
+
+        JSONArray param= new JSONArray();
+        JSONObject obj= new JSONObject();
+        param.put(obj);
+        obj.put("idEstacionRuta",nInstancia.IdEstacionRuta());
+        ConsultaMotivosParo(Entorno.getInstance().Liga() + "ConsultaGenerica", param.toString(), "sptabletConsultaMotivosParoRuta");
+
+        } catch (JSONException e) {
+        e.printStackTrace();
+        }
 
     }
 
-    private void ConsultaMotivosParo(String url){
+    public void ConsultaMotivosParo(final String url,final String param,final String storeProcedure){
 
-        JsonArrayRequest sr = new JsonArrayRequest(url, new Response.Listener<JSONArray>() {
+        mThread = new Thread() {
             @Override
-            public void onResponse(JSONArray response) {
+            public void run() {
 
-                if(response.length() > 0) {
-                    nInstancia.Exito(true);
-                    nInstancia.DsMotivosParo(response);
-                    CargarCombo(cboMotivoParo);
-                }
-                else {
-                    nInstancia.Exito(false);
-                    nInstancia.Message(Mensajes.get("MSGQUERY1"));
+                JsonArrayRequest sr = new JsonArrayRequest(url + "?dato="+param+"&storeProcedure="+storeProcedure, new Response.Listener<JSONArray>() {
+                    @Override
+                    public void onResponse(JSONArray response) {
 
-                }
+                        if(response.length() > 0) {
+                            nInstancia.Exito(true);
+                            nInstancia.DsMotivosParo(response);
+                            CargarCombo(cboMotivoParo);
+                        }
+                        else {
+                            nInstancia.Exito(false);
+                            nInstancia.Message(Mensajes.get("MSGQUERY1"));
+
+                        }
+
+                    }
+                }, new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+
+                        nInstancia.DsParos(null);
+                        String message="Conexión débil o sin acceso a internet!";
+
+                        if (error instanceof NetworkError) {
+                            message = "No puede conectarse a internet...Por favor verifica la conexión!";
+                        } else if (error instanceof ServerError) {
+                            message = "El servidor no esta en linea. Por favor intentelo mas tarde!!";
+                        } else if (error instanceof AuthFailureError) {
+                            message = "Fallo en la autenticación...Por favor verifica la conexión!";
+                        } else if (error instanceof ParseError) {
+                            message = "Fallo al enlazar la informacion! Por favor intentelo mas tarde!!";
+                        } else if (error instanceof NoConnectionError) {
+                            message = "No puede conectarse a internet...Por favor verifica la conexión!!";
+                        } else if (error instanceof TimeoutError) {
+                            message = "Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.";
+                        }
+
+
+                        Entorno.MostrarMensajeCorto(message,RegistrarParo.this);
+
+                    }
+                }){
+                };
+
+                sr.setRetryPolicy(new DefaultRetryPolicy(
+                        DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 10,
+                        DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                        DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+
+                ServicioJSON.getInstance().addToRequestQueue(sr);
 
             }
-        }, new Response.ErrorListener() {
-            @Override
-            public void onErrorResponse(VolleyError error) {
 
-                nInstancia.DsParos(null);
-                String message="Conexión débil o sin acceso a internet!";
-
-                if (error instanceof NetworkError) {
-                    message = "No puede conectarse a internet...Por favor verifica la conexión!";
-                } else if (error instanceof ServerError) {
-                    message = "El servidor no esta en linea. Por favor intentelo mas tarde!!";
-                } else if (error instanceof AuthFailureError) {
-                    message = "Fallo en la autenticación...Por favor verifica la conexión!";
-                } else if (error instanceof ParseError) {
-                    message = "Fallo al enlazar la informacion! Por favor intentelo mas tarde!!";
-                } else if (error instanceof NoConnectionError) {
-                    message = "No puede conectarse a internet...Por favor verifica la conexión!!";
-                } else if (error instanceof TimeoutError) {
-                    message = "Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.";
-                }
-
-
-                /*
-                if(progeso.isShowing()) {
-                    progeso.dismiss();
-                }
-                */
-
-                Entorno.MostrarMensajeCorto(message,RegistrarParo.this);
-
-            }
-        }){
         };
-
-        sr.setRetryPolicy(new DefaultRetryPolicy(
-                DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 15,
-                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        mThread.start();
 
 
-        ServicioJSON.getInstance().addToRequestQueue(sr);
 
     }
 
@@ -469,7 +475,8 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
                 jsonobject = nInstancia.DsMotivosParo().getJSONObject(i);
                 worldlist.add(jsonobject.optString("nombre"));
 
-                if(jsonobject.getInt("id")== idParo){
+                if(jsonobject.getString("id").equals(String.valueOf(idParo))){
+                    idMotivo=idParo;
                     index=i;
                 }
 
@@ -482,7 +489,7 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
 
         cbo.setAdapter(new ArrayAdapter<String>(getApplicationContext(), android.R.layout.simple_spinner_dropdown_item, worldlist));
 
-        if(index > 0) {
+        if(idMotivo > 0) {
 
             cbo.setSelection(index);
             cbo.setEnabled(false);
