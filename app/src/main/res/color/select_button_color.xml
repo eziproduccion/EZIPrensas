@@ -5,6 +5,4 @@
     <item android:state_pressed="true" android:color="#000000"/> <!-- pressed -->
     <item android:color="#ffffff"/> <!-- default -->
 
-
-
 </selector>

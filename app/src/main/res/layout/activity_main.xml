@@ -6,31 +6,22 @@
     android:layout_height="match_parent"
     tools:context=".MainActivity">
 
-    <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fillViewport="false">
-
-    <HorizontalScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fillViewport="true">
     <LinearLayout
         style="@style/layPrincipal"
         tools:ignore="MissingConstraints">
 
         <LinearLayout
-
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
             <ImageButton
                 android:id="@+id/btnConf"
                 android:onClick="onClick"
-                android:layout_margin="10dp"
+                android:layout_marginTop="5dp"
+                android:layout_marginLeft="10dp"
                 android:background="@mipmap/ic_config2"
-                android:layout_width="50dp"
-                android:layout_height="50dp" />
+                android:layout_width="30dp"
+                android:layout_height="30dp" />
 
         </LinearLayout>
 
@@ -41,117 +32,193 @@
             android:gravity="center">
 
             <ImageView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:srcCompat="@drawable/ic_logoezi"
-
+                android:layout_width="200dp"
+                android:layout_height="150dp"
+                app:srcCompat="@drawable/icon_letras"
                 />
         </LinearLayout>
 
 
         <LinearLayout
-            android:layout_marginTop="10dp"
             android:orientation="vertical"
             android:layout_width="match_parent"
+            android:weightSum="10"
             android:layout_height="wrap_content">
 
             <LinearLayout
-                android:id="@+id/layEstacionTrabajo"
+
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
 
 
-                <TextView
+
+
+                <LinearLayout
+                    android:id="@+id/layEstacionTrabajo"
+                    android:layout_weight="5"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginRight="10dp"
-                    android:textSize="16dp"
-                    android:text="Estación Trabajo:" />
+                    android:layout_height="match_parent">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layEstacion"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="25dp"
+                        app:startIconDrawable="@drawable/ic_baseline_person_24"
+                        app:counterEnabled="true">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/txtEstacion"
+                            android:layout_width="match_parent"
+                            android:layout_height="41dp"
+                            android:focusable="false"
+                            android:focusableInTouchMode="false"
+                            android:hint="Estacion"
+                            android:inputType="textPersonName" />
+                    </com.google.android.material.textfield.TextInputLayout>
 
 
-                <Spinner
-                    android:id="@+id/cboEstacionRuta"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
 
-                    android:entries="@array/listaGenerica" />
+                </LinearLayout>
+
+
+                <LinearLayout
+                    android:id="@+id/laySupervisor"
+                    android:layout_weight="5"
+                    android:visibility="gone"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/lblSupervisor"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="25dp"
+                        app:startIconDrawable="@drawable/ic_baseline_person_24"
+                        app:counterEnabled="true">
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/txtSupervisor"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textPersonName"
+                            android:focusable="false"
+                            android:focusableInTouchMode="false"
+                            android:hint="Supervisor"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+
+
+                </LinearLayout>
+
 
 
             </LinearLayout>
 
-            <EditText
-                android:id="@+id/txtUsuario"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/Usuario"
-                android:text="mesquivel"
-                android:singleLine="true"
-                android:layout_marginBottom="10dp"
-                android:drawableLeft="@mipmap/ic_usuario"
-                android:drawablePadding="10dp"
-                android:paddingLeft="10dp"
+                android:orientation="horizontal">
 
-                />
-
-            <EditText
-                android:inputType="textPassword"
-                android:id="@+id/txtContraseña"
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/lblUsuario"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:singleLine="true"
-                android:text="1234"
-                android:hint="@string/contraseña"
-                android:drawableLeft="@mipmap/ic_passw"
-                android:drawablePadding="10dp"
-                android:paddingLeft="10dp"
-                android:layout_marginBottom="10dp"
-                />
+                android:paddingHorizontal="25dp"
+                app:startIconDrawable="@drawable/ic_baseline_person_24"
+                app:counterEnabled="true">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/txtUsuario"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="text"
+                    android:hint="Usuario"/>
+            </com.google.android.material.textfield.TextInputLayout>
 
-        </LinearLayout>
+            </LinearLayout>
 
-        <LinearLayout
-            android:orientation="vertical"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/lblContraseña"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="25dp"
+                app:counterEnabled="true"
+                app:startIconDrawable="@drawable/ic_baseline_password_24">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/txtContraseña"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Contraseña"
+                    android:inputType="textPassword" />
+            </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
 
 
             <LinearLayout
-                android:layout_gravity="center"
                 android:orientation="horizontal"
-                android:layout_width="wrap_content"
+                android:weightSum="10"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
-                <Button
-                    android:id="@+id/btnInicioSeccion"
-                    android:layout_width="150dp"
-                    android:layout_height="40dp"
-                    android:layout_marginRight="10dp"
-                    android:onClick="onClick"
-                    android:background="@drawable/select_button"
-                    android:text="@string/inicio"
-                    android:textColor="@color/select_button_color" />
 
 
-                <Button
-                    android:id="@+id/btnAutorizar"
-                    android:layout_width="150dp"
-                    android:layout_height="40dp"
-                    android:onClick="onClick"
-                    android:background="@drawable/select_button"
-                    android:text="Gafete"
-                    android:textColor="@color/select_button_color" />
+                <LinearLayout
+                    android:gravity="center"
+                    android:padding="10dp"
+                    android:orientation="vertical"
+                    android:layout_weight="5"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+
+                    <Button
+                        android:id="@+id/btnInicioSeccion"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/select_button"
+                        android:onClick="onClick"
+                        android:text="@string/inicio"
+                        android:textColor="@color/select_button_color" />
+
+                </LinearLayout>
+
+
+
+                <LinearLayout
+                    android:gravity="center"
+                    android:padding="10dp"
+                    android:orientation="vertical"
+                    android:layout_weight="5"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+
+                    <Button
+                        android:id="@+id/btnAutorizar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:onClick="onClick"
+                        android:background="@drawable/select_button"
+                        android:text="Gafete"
+                        android:textColor="@color/select_button_color" />
+
+                </LinearLayout>
+
+
+
 
             </LinearLayout>
+
 
         </LinearLayout>
 
 
+
+
+
     </LinearLayout>
-
-    </HorizontalScrollView>
-
-    </ScrollView>
 
 </RelativeLayout>

@@ -8,9 +8,8 @@ import android.content.Intent;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Message;
-import android.support.v4.content.FileProvider;
+
+import androidx.core.content.FileProvider;
 import android.text.InputType;
 import android.util.Log;
 import android.view.Gravity;
@@ -27,15 +26,11 @@ import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkError;
 import com.android.volley.NoConnectionError;
 import com.android.volley.ParseError;
-import com.android.volley.Request;
-import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.ServerError;
 import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
-import com.android.volley.toolbox.HurlStack;
 import com.android.volley.toolbox.JsonArrayRequest;
-import com.android.volley.toolbox.Volley;
 import com.squareup.picasso.Picasso;
 
 import org.json.JSONArray;
@@ -43,9 +38,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.util.HashMap;
-import java.util.Map;
 
 public class verDibujo extends Entorno implements View.OnClickListener, View.OnFocusChangeListener  {
 
@@ -76,17 +68,32 @@ public class verDibujo extends Entorno implements View.OnClickListener, View.OnF
         setContentView(R.layout.activity_ver_dibujo);
         idMaterial=getIntent().getExtras().getInt("idMaterial");
         InicializarDatos();
+
     }
 
     @Override
     public void onClick(View view) {
+
 
         if(selecionado) {
 
             switch (view.getId()) {
 
                 case R.id.btnver:
-                    getAnexo(anexo, nombreArchivo);
+
+                    pd = new ProgressDialog(verDibujo.this);
+                    pd.setMessage("Cargando ...");
+                    pd.setTitle("Consultando PDF");
+                    pd.setOnDismissListener(this);
+                    pd.setCancelable(false);
+                    pd.show();
+
+                    op= verDibujo.evento.descargarArchivo;
+                    nInstancia.NombreArchivo(nombreArchivo);
+                    nInstancia.Anexo(anexo);
+                    nInstancia.Context(this);
+                    nInstancia.updateTokenn();
+
                     break;
             }
         }
@@ -140,10 +147,11 @@ public class verDibujo extends Entorno implements View.OnClickListener, View.OnF
         finish();
     }
 
+
     @Override
     public void onDismiss(final DialogInterface dialog) {
         super.onDismiss(dialog);
-        final Activity activity = MainActivity.getInstance();
+        final Activity activity = verDibujo.getInstance();
         if (activity instanceof DialogInterface.OnDismissListener) {
             ((DialogInterface.OnDismissListener) activity).onDismiss(dialog);
             if (op == evento.descargarArchivo) {
@@ -539,12 +547,6 @@ public class verDibujo extends Entorno implements View.OnClickListener, View.OnF
 
         ServicioJSON.getInstance().addToRequestQueue(sr);
 
-    }
-
-    private void getAnexo(String anexo,final String nombreArchivo) {
-        String mUrl = "?anexo="+anexo+"&nombreArchivo="+nombreArchivo;
-        op=evento.descargarArchivo;
-        getArchivo(mUrl,nombreArchivo,verDibujo.this);
     }
 
     public void verFile(String nombreArchivo) {

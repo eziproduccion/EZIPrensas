@@ -1,6 +1,5 @@
 package com.example.eziprensas;
 
-import android.app.Application;
 import android.app.Dialog;
 import android.app.ProgressDialog;
 import android.content.Context;
@@ -11,11 +10,15 @@ import android.graphics.drawable.ColorDrawable;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
-import android.os.Bundle;
-import android.support.v4.content.FileProvider;
-import android.support.v7.app.AlertDialog;
-import android.support.v7.app.AppCompatActivity;
+
+import androidx.core.content.FileProvider;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+
+import android.os.Handler;
+import android.os.Message;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
@@ -28,6 +31,7 @@ import android.widget.Toast;
 import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkError;
+import com.android.volley.NetworkResponse;
 import com.android.volley.NoConnectionError;
 import com.android.volley.ParseError;
 import com.android.volley.Request;
@@ -60,9 +64,14 @@ import java.util.Map;
 
 public class Entorno extends AppCompatActivity implements DialogInterface.OnDismissListener, View.OnClickListener {
 
+    //----------------------------------INFORMACION USUARIO-----------------------------------------
+
+    private String TOKEN, COD_LOGIN = "";
+    private String urlAuthenticate = BuildConfig.ACCESS_AUTHENTICATE;
+    public static final int  MY_TIMEOUT = 40000; //40 Segundos
     //region Atributos
-    private String liga,ligaProduccion,planta,usuario,contraseña,nombreUsuario,message,tagbutton,folioCaptura,directorio2,pantalla,buscarParametro;
-    private int idMaterial,idUsuario,idEstacionRuta,idPlanProducion,idRegistroTurno,idRegistroProduccion,secuenciaPlan,idPerfil,idPlanta;
+    private String liga,ligaProduccion,planta,usuario,contraseña,nombreUsuario,message,tagbutton,folioCaptura,directorio2,pantalla,buscarParametro,anexo,nombreArchivo;
+    private int idMaterial,idUsuario,idEstacionRuta,idPlanProducion,idRegistroTurno,idRegistroProduccion,secuenciaPlan,idPerfil,idPlanta,idSupervisor;
     public static int theme,title,pantallaParo,idParo,idTipoRegistroPendiente,vista;
     private JSONArray dtGenerico,dtSession,dtParametroValue,dtPermisos,dtConfiguracion,dsDatos,dtGafete,dsParos,dsMotivosParo,dtAutoriza;
     private boolean exito;
@@ -72,13 +81,15 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
     static  ProgressDialog pd;
     Thread mThread;
     public static Entorno nInstancia;
-
+    private Context context;
     private TextView lblMensaje;
     public Dialog popConfirmacionOperacion;
     public Button btnSi,btnNo;
     private EditText txtMensaje;
     private String urlCustomersDownload = BuildConfig.ACCESS_CUSTOMERS_DOWNLOAD;
 
+
+    private KeySecurity keyS = new KeySecurity();
 
     public static final Map<String, String> Mensajes = new HashMap<String, String>(){{
         put("MSGSAVE", "El registro se guardó exitosamente");
@@ -150,6 +161,30 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
     public void BuscarParametro(String buscarParametro){
         this.buscarParametro=buscarParametro;
+    }
+
+    public Context Context(){
+        return this.context;
+    }
+
+    public void Context(Context context){
+        this.context=context;
+    }
+
+    public String Anexo(){
+        return this.anexo;
+    }
+
+    public void Anexo(String anexo){
+        this.anexo=anexo;
+    }
+
+    public String NombreArchivo(){
+        return this.nombreArchivo;
+    }
+
+    public void NombreArchivo(String nombreArchivo){
+        this.nombreArchivo=nombreArchivo;
     }
 
     public String Message(){
@@ -230,6 +265,15 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
     public void IdPlanta(int idPlanta){
         this.idPlanta=idPlanta;
+    }
+
+
+    public int IdSupervisor(){
+        return this.idSupervisor;
+    }
+
+    public void IdSupervisor(int idSupervisor){
+        this.idSupervisor=idSupervisor;
     }
 
     public int IdUsuario(){
@@ -964,12 +1008,11 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
             JSONArray datos = new JSONArray();
             JSONObject propiedades = new JSONObject();
+            propiedades.put("idSupervisor",nInstancia.idSupervisor);
             propiedades.put("idUsuario",nInstancia.idUsuario);
             propiedades.put("idEstacionRuta",nInstancia.idEstacionRuta);
             datos.put(propiedades);
-
             Registrar(nInstancia.Liga()+ "ConsultaGenerica",datos.toString(),"sptabletRegistrarTurno");
-
 
         }
 
@@ -988,7 +1031,6 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
             public void onResponse(JSONArray response) {
 
                 try {
-
 
                     if(response != null){
                         if (response.length() > 0){
@@ -1094,7 +1136,7 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
         };
 
         sr.setRetryPolicy(new DefaultRetryPolicy(
-                DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 15,
+                DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 2,
                 0,
                 DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
 
@@ -1284,9 +1326,7 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
         pd.setTitle("Consultando información");
         pd.setOnDismissListener(this);
         pd.setCancelable(false);
-
         pd.show();
-
 
         mThread = new Thread() {
             @Override
@@ -1369,7 +1409,7 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
                 };
 
                 sr.setRetryPolicy(new DefaultRetryPolicy(
-                        DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 10,
+                        DefaultRetryPolicy.DEFAULT_TIMEOUT_MS ,
                         DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
                         DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
 
@@ -1403,6 +1443,7 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
         }
     }
 
+    /*
     public void GetPDF(final int idMaterial,final int tipoArcivo, final Context context,final String storeProcedure) {
         nInstancia.exito=false;
         pd = new ProgressDialog(context);
@@ -1484,6 +1525,7 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
 
     }
+    */
 
     public void writeToFile(byte[] data) throws IOException {
 
@@ -1517,9 +1559,11 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
     }
 
-    public void writeToFile(byte[] data,String archivo,Context context) throws IOException {
+    public void writeToFile(byte[] data,String archivo) throws IOException {
 
-        File dir = new File(context.getFilesDir(), "/shared_pdf");
+
+
+        File dir = new File(context.getFilesDir()+"/shared_pdf");
         dir.mkdir();
         File f = new File(dir,archivo);
         File[] files = dir.listFiles();
@@ -1530,25 +1574,14 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
         FileOutputStream output = new FileOutputStream(f);
         output.write(data);
         output.close();
+
+
         nInstancia.exito=true;
         if(pd != null){
             if(pd.isShowing()){
                 pd.dismiss();
             }
         }
-
-
-        /*
-        String authority = context.getPackageName() + ".fileprovider";
-        Uri uriToFile = FileProvider.getUriForFile(this, authority, f);
-        Intent shareIntent = new Intent(Intent.ACTION_VIEW);
-        shareIntent.setDataAndType(uriToFile, "application/*");
-        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        if (shareIntent.resolveActivity(this.getPackageManager()) != null) {
-            context.startActivity(shareIntent);
-        }
-
-         */
 
 
     }
@@ -1610,6 +1643,98 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
     }
 
+    public void updateTokenn(){
+
+
+        JSONObject jsonObj = new JSONObject();
+        try {
+
+            jsonObj.put("code", keyS.decrypt(COD_LOGIN));
+            JsonArrayRequest JArray = new JsonArrayRequest
+                    (Request.Method.POST, urlAuthenticate, new JSONArray().put(jsonObj), new Response.Listener<JSONArray>() {
+                        @Override
+                        public void onResponse(JSONArray response) {
+                            try {
+
+                                TOKEN = (response.getJSONObject(0)).getString("token");
+                                Log.e("BadEZI","------------> Se Actualizo token");
+                                getAnexo(anexo, nombreArchivo);
+
+                            } catch (JSONException e) {
+                                //Toast.makeText(context,"No eres tú, somos nosotros cierra sesión e intenta de nuevo",Toast.LENGTH_LONG).show();
+                                Log.e("BadEZI","Error en el try del Server TOKEN");
+                            }
+                        }
+                    }, new Response.ErrorListener() {
+                        @Override
+                        public void onErrorResponse(VolleyError error) {
+                            String message = "";
+                            NetworkResponse response = error.networkResponse;
+                            if(response != null && response.data != null){
+                                message += response.statusCode +  " ";
+                            }
+                            if (error instanceof NetworkError) {
+                                message += "TOKEN -> Error. No puede conectarse a internet...Por favor verifica la conexión!";
+                            } else if (error instanceof ServerError) {
+                                message += "TOKEN -> Error. Por favor intentelo mas tarde!!";
+                            } else if (error instanceof ParseError) {
+                                message += "TOKEN -> Error. Fallo al enlazar la informacion! Por favor intentelo mas tarde!!";
+                            } else if (error instanceof NoConnectionError) {
+                                message += "TOKEN -> Error. No puede conectarse... Por favor verifica la conexión!!";
+                            } else if (error instanceof TimeoutError) {
+                                message += "TOKEN -> Error. Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.";
+                            }
+                            nInstancia.exito=false;
+                            nInstancia.Message(message);
+                        }
+                    });
+            JArray.setRetryPolicy(new DefaultRetryPolicy(MY_TIMEOUT, 0,
+                    DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+            ServicioJSON.getInstance().addToRequestQueue(JArray);
+        } catch (JSONException e) {
+            Log.e("BadEZI","Error en el try inicial del Server TOKEN");
+        }
+    }
+
+    private void getAnexo(String anexo,final String nombreArchivo) {
+        String mUrl = "?anexo="+anexo+"&nombreArchivo="+nombreArchivo;
+        getArchivo(mUrl,nombreArchivo);
+    }
+
+    public void login(String user,String pws){
+            COD_LOGIN = "{\"sp_name\":\"SP_LoginWS\",\"user\":\""
+                    +user+"\",\"pws\":\""
+                    +pws+"\"}";
+                JSONObject jsonObj = new JSONObject();
+        try {
+            jsonObj.put("code", keyS.GetJsonBase(COD_LOGIN));
+            JsonArrayRequest JArray = new JsonArrayRequest
+                    (Request.Method.POST, urlAuthenticate, new JSONArray().put(jsonObj), new Response.Listener<JSONArray>() {
+                        @Override
+                        public void onResponse(JSONArray response) {
+                            try {
+                                COD_LOGIN = keyS.encrypt(COD_LOGIN);
+                                TOKEN = (response.getJSONObject(0)).getString("token");
+                            } catch (JSONException e) {
+                                Log.e("BadEZI","Error en el try del Server TOKEN");
+                            }
+                        }
+                    }, new Response.ErrorListener() {
+                        @Override
+                        public void onErrorResponse(VolleyError error) {
+                            NetworkResponse response = error.networkResponse;
+
+                        }
+                    });
+            JArray.setRetryPolicy(new DefaultRetryPolicy(MY_TIMEOUT, 0,
+                    DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+            ServicioJSON.getInstance().addToRequestQueue(JArray);
+        } catch (JSONException e) {
+            Log.e("BadEZI","Error en el try inicial del Server TOKEN");
+        }
+    }
+
+    /*
     public void getArchivo(final String url, final String nombreArchivo, final Context context){
 
         pd = new ProgressDialog(context);
@@ -1625,20 +1750,6 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
                     public void onResponse(byte[] response) {
                         // TODO handle the response
 
-                        try {
-                            if (response != null) {
-                                writeToFile(response,nombreArchivo,context);
-                            }
-                        } catch (Exception e) {
-
-                            nInstancia.Exito(false);
-                            nInstancia.message=e.getMessage();
-                            if(pd != null){
-                                if(pd.isShowing()){
-                                    pd.dismiss();
-                                }
-                            }
-                        }
                     }
                 }, new Response.ErrorListener() {
 
@@ -1669,12 +1780,67 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
             }
         }, null);
 
-       // RequestQueue mRequestQueue = Volley.newRequestQueue(getApplicationContext(), new HurlStack());
+        // RequestQueue mRequestQueue = Volley.newRequestQueue(getApplicationContext(), new HurlStack());
         ServicioJSON.getInstance().addToRequestQueue(request);
 
 
     }
+    */
 
+    public void getArchivo(final String url, final String nombreArchivo){
+        InputStreamVolleyRequest request = new InputStreamVolleyRequest(Request.Method.GET, (urlCustomersDownload+url),"",
+                new Response.Listener<byte[]>() {
+                    @Override
+                    public void onResponse(byte[] response) {
+                        Message mng = Message.obtain();
+
+                        try {
+                            if (response != null) {
+                                writeToFile(response,nombreArchivo);
+                            }
+                        } catch (Exception e) {
+
+                            nInstancia.Exito(false);
+                            nInstancia.message=e.getMessage();
+                            if(pd != null){
+                                if(pd.isShowing()){
+                                    pd.dismiss();
+                                }
+                            }
+                        }
+                    }
+                } ,new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                String message = "";
+                NetworkResponse response = error.networkResponse;
+                if(response != null && response.data != null){
+                    message += response.statusCode +  " ";
+                }
+                if (error instanceof NetworkError) {
+                    message += "No puede conectarse a internet...Por favor verifica la conexión!";
+                } else if (error instanceof ParseError) {
+                    message += "Fallo al enlazar la informacion! Por favor intentelo mas tarde!!";
+                } else if (error instanceof NoConnectionError) {
+                    message += "No puede conectarse... Por favor verifica la conexión!!";
+                } else if (error instanceof TimeoutError) {
+                    message += "Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.";
+                }
+
+                nInstancia.Exito(false);
+                nInstancia.Message(message);
+            }
+        },null){
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Content-Type", "application/json");
+                headers.put("Authorization", "Bearer " + TOKEN);
+                return headers;
+            }
+        };
+        ServicioJSON.getInstance().addToRequestQueue(request);
+    }
 
     //endregion
 

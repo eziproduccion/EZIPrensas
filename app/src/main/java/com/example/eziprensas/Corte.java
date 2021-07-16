@@ -5,22 +5,19 @@ import android.app.ProgressDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
-import android.graphics.Color;
 import android.graphics.Typeface;
-import android.net.Uri;
-import android.support.v4.content.FileProvider;
-import android.support.v7.app.AppCompatActivity;
+
+import androidx.core.content.FileProvider;
+import androidx.appcompat.app.AppCompatActivity;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.Chronometer;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.NumberPicker;
-import android.widget.Spinner;
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
@@ -41,7 +38,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.File;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -1011,6 +1007,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
             startActivity(pop);
         }
 
+        /*
         else if(view==findViewById(R.id.btn3d)){
             op=evento.consultaPDF;
             GetPDF(nInstancia.IdMaterial(),7,this,"sptabletConsultaTipoPDF");
@@ -1020,6 +1017,8 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
             op=evento.consultaPDF;
             GetPDF(nInstancia.IdMaterial(),9,this,"sptabletConsultaTipoPDF");
         }
+
+         */
 
 
     }

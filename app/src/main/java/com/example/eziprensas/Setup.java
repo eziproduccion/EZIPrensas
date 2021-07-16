@@ -6,7 +6,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
-import android.support.v7.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
@@ -1345,10 +1345,13 @@ public class Setup extends Entorno implements Chronometer.OnChronometerTickListe
            //GetPDF(nInstancia.IdMaterial(),3,this,"sptabletConsultaTipoPDF");
        }
 
+       /*
        else if(view==findViewById(R.id.btn3d)){
            op=evento.consultaPDF;
            GetPDF(nInstancia.IdMaterial(),7,this,"sptabletConsultaTipoPDF");
        }
+
+        */
 
        /*
        else if(view==findViewById(R.id.lblMensajeSimilar)){

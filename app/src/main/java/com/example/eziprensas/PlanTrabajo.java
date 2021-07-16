@@ -35,7 +35,11 @@ import org.json.JSONObject;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, Chronometer.OnChronometerTickListener {
@@ -137,6 +141,9 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
             TextView secuencia,cantidad,material,tiempo,estatus;
 
             if(dtPlanTrabajo != null) {
+
+                dtPlanTrabajo=getSortedList(dtPlanTrabajo);
+
                 for (int i = 0; i < dtPlanTrabajo.length(); i++) {
 
 
@@ -211,7 +218,6 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
 
         }
         catch(Exception e){
-
             e.printStackTrace();
         }
 
@@ -470,6 +476,16 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
 
            mThread.start();
 
+    }
+
+    public static JSONArray getSortedList(JSONArray array) throws JSONException {
+        List<JSONObject> list = new ArrayList<JSONObject>();
+        for (int i = 0; i < array.length(); i++) {
+            list.add(array.getJSONObject(i));
+        }
+        Collections.sort(list, new SortJsonArray());
+        JSONArray resultArray = new JSONArray(list);
+        return resultArray;
     }
 
     //endregion

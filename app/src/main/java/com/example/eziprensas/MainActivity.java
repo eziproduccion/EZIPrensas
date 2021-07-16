@@ -1,6 +1,7 @@
 package com.example.eziprensas;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.ProgressDialog;
 import android.content.Context;
@@ -17,10 +18,12 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.NumberPicker;
 import android.widget.Space;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 
 import com.android.volley.AuthFailureError;
@@ -33,6 +36,8 @@ import com.android.volley.ServerError;
 import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -40,17 +45,20 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 
-public class MainActivity extends Entorno implements View.OnClickListener, AdapterView.OnItemSelectedListener {
+public class MainActivity extends Entorno implements View.OnClickListener {
 
     //region Atributos
 
-    private int idUsuario,idEstacionRuta;
+    private int idUsuario,idEstacionRuta,idSupervisor=0;
     boolean click=false;
     private JSONArray aux= new JSONArray(),dtEstacionRuta;
-    private EditText txtUsuario ;
+
     private EditText txtpassword;
     private Dialog popConfirmacionOperacion;
     private Button btnSi,btnNo;
+    private TextInputEditText txtSupervisor,txtEstacion,txtUsuario,txtPassword;
+    private TextInputLayout lblSupervisor,layEstacion,layUsuario,layPassword;
+    private LinearLayout laySupervisor;
 
     private enum evento{
           iniciarSession,
@@ -58,7 +66,6 @@ public class MainActivity extends Entorno implements View.OnClickListener, Adapt
           configurarServer
     }
     private evento op;
-    private Spinner cboEstacionRuta;
 
     //endregion
 
@@ -76,8 +83,17 @@ public class MainActivity extends Entorno implements View.OnClickListener, Adapt
         popConfirmacionOperacion = new Dialog(this);
         txtpassword = findViewById(R.id.txtContraseña);
         txtUsuario = findViewById(R.id.txtUsuario);
-        cboEstacionRuta=findViewById(R.id.cboEstacionRuta);
-        cboEstacionRuta.setOnItemSelectedListener(this);
+        laySupervisor=findViewById(R.id.laySupervisor);
+        txtSupervisor=findViewById(R.id.txtSupervisor);
+        lblSupervisor=findViewById(R.id.lblSupervisor);
+        txtSupervisor.setOnClickListener(this);
+        txtEstacion=findViewById(R.id.txtEstacion);
+        layEstacion=findViewById(R.id.layEstacion);
+        txtEstacion.setOnClickListener(this);
+
+
+       // cboEstacionRuta=findViewById(R.id.cboEstacionRuta);
+       // cboEstacionRuta.setOnItemSelectedListener(this);
         InicializarDatos();
 
     }
@@ -108,10 +124,13 @@ public class MainActivity extends Entorno implements View.OnClickListener, Adapt
                         if( nInstancia.DtGafete() == null) {
                             nInstancia.Usuario(txtUsuario.getText().toString());
                             nInstancia.Contraseña(txtpassword.getText().toString());
+                            nInstancia.login(txtUsuario.getText().toString(),txtpassword.getText().toString());
+
                         }
                         else{
                             nInstancia.Usuario(nInstancia.DtGafete().getJSONObject(0).getString("usuarioLogin"));
                             nInstancia.Contraseña(nInstancia.DtGafete().getJSONObject(0).getString("Password"));
+                            nInstancia.login(nInstancia.DtGafete().getJSONObject(0).getString("usuarioLogin"),nInstancia.DtGafete().getJSONObject(0).getString("Password"));
                         }
 
                         if(nInstancia.DtConfiguracion() == null) {
@@ -269,40 +288,6 @@ public class MainActivity extends Entorno implements View.OnClickListener, Adapt
         }
     }
 
-    @Override
-    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-        try {
-
-            if (view != null) {
-                ((TextView) view).setTextColor(Color.BLACK);
-                ((TextView) view).setTextSize(16);
-            }
-
-            if(view != null && parent==cboEstacionRuta && dtEstacionRuta != null){
-
-                idEstacionRuta=dtEstacionRuta.getJSONObject(position).getInt("id");
-
-                if(idEstacionRuta>0) {
-                    JSONObject obj;
-                    nInstancia.IdEstacionRuta(idEstacionRuta);
-                    nInstancia.DtConfiguracion().getJSONObject(0).put("idEstacionRuta", idEstacionRuta);
-                    Entorno.CreateJson(MainActivity.this,nInstancia.DtConfiguracion().toString(),"configuracionPrensas.json");
-
-                }
-
-            }
-
-        }
-
-        catch (JSONException e) {
-            e.printStackTrace();
-        }
-    }
-
-    @Override
-    public void onNothingSelected(AdapterView<?> parent) {
-
-    }
 
     //endregion
 
@@ -340,17 +325,6 @@ public class MainActivity extends Entorno implements View.OnClickListener, Adapt
 
               if (nInstancia.DtConfiguracion().getJSONObject(0).getInt("idEstacionRuta") == 0) {
                   findViewById(R.id.layEstacionTrabajo).setVisibility(View.GONE);
-              }else {
-
-                  JSONArray aux = new JSONArray();
-                  JSONObject obj = new JSONObject();
-                  obj.put("idPlanta",  nInstancia.DtConfiguracion().getJSONObject(0).getInt("idPlanta"));
-                  obj.put("idProceso",nInstancia.DtConfiguracion().getJSONObject(0).getInt("idProceso"));
-                  aux.put(obj);
-
-                  ConsultaEstacionRuta(nInstancia.Liga() + "ConsultaGenerica", aux.toString(),"sptabletConsultaEstacionRutaTrabajo");
-
-
               }
           }
           else{
@@ -376,8 +350,14 @@ public class MainActivity extends Entorno implements View.OnClickListener, Adapt
 
 
                    if(findViewById(R.id.layEstacionTrabajo).getVisibility()==View.VISIBLE) {
+
                        if(idEstacionRuta == 0){
                            Entorno.MostrarMensajeCorto("Debe seleccionar una estación de trabajo para continuar",MainActivity.this);
+                           return;
+                       }
+
+                       if(idSupervisor== 0){
+                           Entorno.MostrarMensajeCorto("Debe seleccionar el supervisor en turno",MainActivity.this);
                            return;
                        }
                    }
@@ -403,10 +383,17 @@ public class MainActivity extends Entorno implements View.OnClickListener, Adapt
             else if(view==findViewById(R.id.btnAutorizar)) {
 
                if(findViewById(R.id.layEstacionTrabajo).getVisibility()==View.VISIBLE) {
+
                    if(idEstacionRuta == 0){
                        Entorno.MostrarMensajeCorto("Debe seleccionar una estación de trabajo para continuar",MainActivity.this);
                        return;
                    }
+
+                   if(idSupervisor== 0){
+                       Entorno.MostrarMensajeCorto("Debe seleccionar el supervisor en turno",MainActivity.this);
+                       return;
+                   }
+
                }
 
 
@@ -474,6 +461,29 @@ public class MainActivity extends Entorno implements View.OnClickListener, Adapt
 
             }
 
+            else if(view==txtEstacion){
+
+                JSONArray aux = new JSONArray();
+                JSONObject obj = new JSONObject();
+                obj.put("idPlanta",  nInstancia.DtConfiguracion().getJSONObject(0).getInt("idPlanta"));
+                obj.put("idProceso",nInstancia.DtConfiguracion().getJSONObject(0).getInt("idProceso"));
+                aux.put(obj);
+
+                ConsultaEstacionRuta(nInstancia.Liga() + "ConsultaGenerica", aux.toString(),"sptabletConsultaEstacionRutaTrabajo");
+
+            }
+
+            else if(view==txtSupervisor){
+
+                JSONArray aux = new JSONArray();
+                JSONObject obj = new JSONObject();
+                obj.put("idEstacionRuta", idEstacionRuta);
+                aux.put(obj);
+
+                ConsultaSupervisor(nInstancia.Liga() + "ConsultaGenerica", aux.toString(),"Produccion.spConsultaSupervisor");
+
+            }
+
         } catch (JSONException e) {
             e.printStackTrace();
         }
@@ -482,46 +492,13 @@ public class MainActivity extends Entorno implements View.OnClickListener, Adapt
 
     private void ConsultaEstacionRuta(String url,String arr,String storeProcedure){
 
-
-        final ArrayList<combo> world = new ArrayList<combo>();
-        final ArrayList<String> worldlist = new ArrayList<String>();
-
-
         JsonArrayRequest sr = new JsonArrayRequest(url + "?dato="+arr+"&storeProcedure="+storeProcedure, new Response.Listener<JSONArray>() {
             @Override
             public void onResponse(JSONArray response) {
 
                 dtEstacionRuta=response;
+                showList(response,txtEstacion,1);
 
-                if(dtEstacionRuta != null) {
-
-                    if (dtEstacionRuta.length() > 0) {
-
-                        for (int i = 0; i < response.length(); i++) {
-                            JSONObject jsonobject = null;
-                            try {
-                                jsonobject = response.getJSONObject(i);
-                                combo worldpop = new combo();
-
-                                worldpop.setId(jsonobject.getInt("id"));
-                                worldpop.setNombre(jsonobject.getString("nombre"));
-                                world.add(worldpop);
-                                // Populate spinner with country names
-                                worldlist.add(jsonobject.optString("nombre"));
-                                // Spinner adapter
-
-
-                            } catch (JSONException e) {
-                                e.printStackTrace();
-                            }
-                        }
-
-
-
-                        cboEstacionRuta.setAdapter(new ArrayAdapter<String>(getApplicationContext(), android.R.layout.simple_spinner_dropdown_item, worldlist));
-                    }
-
-                }
             }
         }, new Response.ErrorListener() {
             @Override
@@ -540,5 +517,85 @@ public class MainActivity extends Entorno implements View.OnClickListener, Adapt
         ServicioJSON.getInstance().addToRequestQueue(sr);
     }
 
+    private void ConsultaSupervisor(String url,String arr,String storeProcedure){
+
+        JsonArrayRequest sr = new JsonArrayRequest(url + "?dato="+arr+"&storeProcedure="+storeProcedure, new Response.Listener<JSONArray>() {
+            @Override
+            public void onResponse(JSONArray response) {
+
+                showList(response,txtSupervisor,2);
+
+            }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+
+
+            }
+        });
+
+        sr.setRetryPolicy(new DefaultRetryPolicy(
+                DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 2,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+
+        ServicioJSON.getInstance().addToRequestQueue(sr);
+    }
+
+    private void showList(JSONArray JsonList, final TextInputEditText txt, final int opcion){
+        try{
+
+            final CharSequence[] opciones = new CharSequence[JsonList.length()];
+            final String []nums = new String [JsonList.length()];
+            for (int i=0;i<JsonList.length();i++) {
+                nums[i] = (JsonList.getJSONObject(i).getString("id"));
+                opciones[i]= (JsonList.getJSONObject(i).getString("nombre"));
+
+            }
+            final AlertDialog.Builder builder=new AlertDialog.Builder(this);
+            builder.setTitle("- Elige una Opción -");
+            builder.setItems(opciones, new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface dialogInterface, int position) {
+
+                    txt.setText(opciones[position].toString());
+
+
+                    switch (opcion){
+
+                        case 1:
+                            idEstacionRuta= Integer.parseInt(nums[position]);
+                            lblSupervisor.setError("");
+                            laySupervisor.setVisibility(View.VISIBLE);
+
+                            try {
+                                nInstancia.IdEstacionRuta(idEstacionRuta);
+                                nInstancia.DtConfiguracion().getJSONObject(0).put("idEstacionRuta", idEstacionRuta);
+                                Entorno.CreateJson(MainActivity.this,nInstancia.DtConfiguracion().toString(),"configuracionPrensas.json");
+                            }catch (JSONException ex){}
+
+                            break;
+
+                        case 2:
+
+                            idSupervisor= Integer.parseInt(nums[position]);
+                            nInstancia.IdSupervisor(idSupervisor);
+                            lblSupervisor.setError("");
+                            break;
+
+                    }
+
+
+                }
+            });
+            builder.show();
+        }catch (JSONException e){
+            Toast.makeText(this,"Mostrar Erros",Toast.LENGTH_LONG).show();
+            Log.e("ERROR","tryCatch show Dialog Catalogos");
+        }
+    }
+
     //endregion
+
 }

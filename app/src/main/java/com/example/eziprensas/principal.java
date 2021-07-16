@@ -8,7 +8,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.AsyncTask;
-import android.support.v7.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatActivity;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -35,7 +35,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.sql.Date;
 import java.util.ArrayList;
 
 public class principal extends Entorno implements AdapterView.OnItemSelectedListener, View.OnClickListener, View.OnFocusChangeListener {
@@ -78,8 +77,9 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
                     Entorno.MostrarMensajeCorto(Entorno.Mensajes.get("MSGQUERY1"),principal.this);
                 }
                 else {
-                    op = evento.consultaPDF;
-                    GetPDF(nInstancia.IdMaterial(), 3, this, "sptabletConsultaTipoPDF");
+                    Intent pop = new Intent(principal.this, verDibujo.class);
+                    pop.putExtra("idMaterial",nInstancia.IdMaterial());
+                    startActivity(pop);
                 }
             }else
                 Entorno.MostrarMensajeCorto(Entorno.Mensajes.get("MSGQUERY2"),principal.this);
@@ -797,7 +797,6 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
 
 
     }
-
 
     private class CargarComboPlanta extends AsyncTask<String[], Void, Void> {
 

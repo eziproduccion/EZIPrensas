@@ -5,10 +5,8 @@
         <shape
             android:shape="rectangle">
             <solid android:color="@color/colorpressed"></solid>
-            <corners android:radius="10dp" />
-            <stroke
-                android:width="1dp"
-                android:color="#1c1b20"></stroke>
+            <corners android:radius="2dp" />
+
         </shape>
 
     </item>
@@ -16,13 +14,9 @@
     <item>
         <shape
             android:shape="rectangle">
-            <gradient android:startColor="@color/colorpressed"
-                android:endColor="@color/colordefault"
-                android:angle="270" />
-            <corners android:radius="10dp" />
-            <stroke
-                android:width="1dp"
-                android:color="#1c1b20"></stroke>
+            <solid android:color="@color/fondoBotonPressed"></solid>
+            <corners android:radius="2dp" />
+
         </shape>
     </item>
 
