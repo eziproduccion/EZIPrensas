@@ -196,38 +196,71 @@
             <LinearLayout
                 android:layout_marginRight="10dp"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content">
+                android:layout_height="match_parent">
 
                 <LinearLayout
-                    android:orientation="vertical"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content">
+                    android:layout_height="match_parent"
+                    android:orientation="vertical">
 
-                    <Button
-                        android:id="@+id/btnpdf"
+                    <LinearLayout
                         android:layout_width="wrap_content"
-                        android:text="VER ANEXOS"
-                        android:onClick="onClick"
-                        android:layout_height="wrap_content"
-                        style="?android:attr/borderlessButtonStyle"
-                        />
+                        android:layout_height="wrap_content">
+
+                        <Button
+                            android:id="@+id/btnpdf"
+                            style="?android:attr/borderlessButtonStyle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:onClick="onClick"
+                            android:text="VER ANEXOS" />
+
+                        <Button
+                            android:id="@+id/btn3d"
+                            style="?android:attr/borderlessButtonStyle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:onClick="onClick"
+                            android:text="3D"
+                            android:visibility="gone" />
+
+                    </LinearLayout>
 
 
-                    <Button
-                        android:visibility="gone"
-                        android:id="@+id/btn3d"
-                        android:layout_width="wrap_content"
-                        android:text="3D"
-                        android:onClick="onClick"
-                        android:layout_height="wrap_content"
-                        style="?android:attr/borderlessButtonStyle"
-                        />
+                    <LinearLayout
+                        android:background="@drawable/roundrate"
+                        android:orientation="vertical"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
 
+                        <TextView
+                            android:id="@+id/lblEstatus"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:text="Rate pza x Hora"
+                            android:textAlignment="center"
+                            android:textColor="@android:color/holo_blue_dark"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
 
+                        <TextView
+                            android:id="@+id/lblEstatus"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:layout_marginBottom="10dp"
+                            android:text="35.2"
+                            android:textAlignment="center"
+                            android:textColor="@color/colorPrimaryDark"
+                            android:textSize="20dp"
+                            android:textStyle="bold" />
 
+                    </LinearLayout>
 
 
                 </LinearLayout>
+
 
 
             </LinearLayout>
