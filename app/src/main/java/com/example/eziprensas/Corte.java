@@ -60,7 +60,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
     private JSONArray dtRechazos,dtDatosGenerales,dtParosProduccion,dtCantidad;
     private ArrayList<CheckBox> chks;
     private ArrayList<EditText> textos ;
-    private LinearLayout layControlesProduccion;
+    private LinearLayout layControlesProduccion,layoutTitulo;
     private ProgressDialog progeso;
     private int cantidad,idMaterial,guardarFin=0;
     private boolean click;
@@ -112,6 +112,8 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
         fechaInicio=new Date();
         tblParos=findViewById(R.id.tSetupParos);
         imgDibujo=findViewById(R.id.ImgDibujo);
+
+
         CargarDatos();
 
         progeso = new ProgressDialog(this);
@@ -160,6 +162,8 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
         try {
 
             guardarFin=0;
+            String texto="Fin: "+nInstancia.RowEstatusProduccion().getString("FechaFin");
+            ((TextView)findViewById(R.id.lblFechaFin)).setText(texto);
             JSONObject datos=nInstancia.RowEstatusProduccion();
             txtNumeroParte.setText(datos.getString("ClaveMaterial"));
             //txtCantidad.setText(datos.getString("Cantidad"));
@@ -643,6 +647,9 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                 }else{
                     findViewById(R.id.lblMensajeSimilar).setVisibility(View.GONE);
                 }
+
+
+                ((TextView)findViewById(R.id.lblRate)).setText(datos.getString("rate"));
             }
 
             ConsultaDibujo(nInstancia.Liga() + "getDibujo", "normal");
@@ -947,8 +954,9 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
         setTheme(Entorno.theme);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_corte);
+        layoutTitulo=findViewById(R.id.layTitulo);
         lblTitulo=findViewById(R.id.lbltitulo);
-        lblTitulo.setBackgroundResource(R.color.green);
+        layoutTitulo.setBackgroundResource(R.color.green);
         InicializarDatos();
 
     }
@@ -1028,6 +1036,8 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
         try {
 
 
+
+
             String StringFecha= nInstancia.RowEstatusProduccion().getString("FechaFin");
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             Date fecha = sdf.parse(StringFecha);
@@ -1036,9 +1046,9 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
             long diff = milliseconds2 - milliseconds1;
             long minutes = TimeUnit.MILLISECONDS.toMinutes(diff);
             if(diff < 0)
-                lblTitulo.setBackgroundResource(R.color.rojo);
+                layoutTitulo.setBackgroundResource(R.color.rojo);
             else if(minutes <= 20)
-                lblTitulo.setBackgroundResource(R.color.amarillo);
+                layoutTitulo.setBackgroundResource(R.color.amarillo);
 
 
         } catch (JSONException  e) {

@@ -15,14 +15,50 @@
 
 
         <LinearLayout
-            android:orientation="vertical"
+            android:id="@+id/layTitulo"
+            android:orientation="horizontal"
+            android:weightSum="4"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <TextView
-                android:id="@+id/lbltitulo"
-                style="@style/CodeFont"
-                android:text="@string/tPrincipal"/>
+            <LinearLayout
+                android:layout_weight="1"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"/>
+
+            <LinearLayout
+                android:layout_weight="2"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    android:id="@+id/lbltitulo"
+                    style="@style/CodeFont"
+                    android:text="@string/tPrincipal"/>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="right">
+
+
+                <TextView
+                    android:id="@+id/lblFechaFin"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:paddingRight="10dp"
+                    android:text="FechaFin"
+                    android:textColor="@color/colorblanco"
+                    android:textStyle="bold" />
+
+
+            </LinearLayout>
+
+
+
 
         </LinearLayout>
 
@@ -234,7 +270,7 @@
                         android:layout_height="wrap_content">
 
                         <TextView
-                            android:id="@+id/lblEstatus"
+                            android:id="@+id/lblRateEstatus"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="5dp"
@@ -245,12 +281,12 @@
                             android:textStyle="bold" />
 
                         <TextView
-                            android:id="@+id/lblEstatus"
+                            android:id="@+id/lblRate"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
                             android:layout_marginBottom="10dp"
-                            android:text="35.2"
+                            android:text="0"
                             android:textAlignment="center"
                             android:textColor="@color/colorPrimaryDark"
                             android:textSize="20dp"

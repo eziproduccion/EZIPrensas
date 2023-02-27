@@ -17,6 +17,8 @@ import me.dm7.barcodescanner.zxing.ZXingScannerView;
 
 import static android.Manifest.permission.CAMERA;
 
+import org.json.JSONException;
+
 public class ScannerQR extends Entorno implements ZXingScannerView.ResultHandler {
 
     //region Atributos
@@ -24,6 +26,7 @@ public class ScannerQR extends Entorno implements ZXingScannerView.ResultHandler
     String array,folio;
     int posicion;
     private static final int REQUEST_CAMERA = 1;
+    String camara="2";
     private ZXingScannerView mScannerView;
 
     //endregion
@@ -59,7 +62,19 @@ public class ScannerQR extends Entorno implements ZXingScannerView.ResultHandler
                     setContentView(mScannerView);
                 }
                 mScannerView.setResultHandler(this);
-                mScannerView.startCamera();
+                try {
+                    camara=nInstancia.DtConfiguracion().getJSONObject(0).getString("camara");
+                } catch (JSONException e) {
+                    throw new RuntimeException(e);
+                }
+
+                int idCamara= Integer.parseInt(camara);
+
+                if(idCamara==1)
+                    mScannerView.startCamera(idCamara);
+                else
+                    mScannerView.startCamera();
+
             } else {
                 requestPermission();
             }

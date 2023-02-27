@@ -31,7 +31,7 @@ public class configurarserver extends Entorno implements AdapterView.OnItemSelec
     //region Atributos
 
     private int idProceso,idPlanta,idEstacionRuta;
-    private  String protocolo,ip,directorio,servicioWeb;
+    private  String protocolo,ip,directorio,servicioWeb,camara;
     private JSONArray dtProceso,dtPlanta,dtEstacionRuta;
     private ProgressDialog pd;
     private Thread mThread;
@@ -60,6 +60,7 @@ public class configurarserver extends Entorno implements AdapterView.OnItemSelec
         setTheme(Entorno.theme);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_configurarserver);
+        camara="1";
         InicializarDatos();
     }
 
@@ -134,6 +135,14 @@ public class configurarserver extends Entorno implements AdapterView.OnItemSelec
         else if(view==findViewById(R.id.btnRegresar)){
             Intent pop = new Intent(configurarserver.this, MainActivity.class);
             startActivity(pop);
+        }
+
+        else if (view==findViewById(R.id.rdbFrontal)) {
+            camara="1";
+        }
+
+        else if(view==findViewById(R.id.rdbTrasera)){
+            camara="2";
         }
 
     }
@@ -322,6 +331,7 @@ public class configurarserver extends Entorno implements AdapterView.OnItemSelec
 
              obj.put("idPlanta",idPlanta);
 
+             obj.put("camara",camara);
 
             config.put(obj);
 
@@ -378,6 +388,19 @@ public class configurarserver extends Entorno implements AdapterView.OnItemSelec
                     ((RadioButton)findViewById(R.id.rdbsi)).setChecked(true);
                 }else
                     ((RadioButton)findViewById(R.id.rdbno)).setChecked(true);
+
+                if(obj.getString("camara").equals("1")){
+
+                    camara="1";
+                    ((RadioButton)findViewById(R.id.rdbFrontal)).setChecked(true);
+                }
+
+                if(obj.getString("camara").equals("2")){
+
+                    camara="2";
+                    ((RadioButton)findViewById(R.id.rdbTrasera)).setChecked(true);
+                }
+
 
 
             }else{

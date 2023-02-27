@@ -48,7 +48,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
     private  TextView lblTitulo;
     private int index;
     private Chronometer cronometro;
-    private boolean selecionado;
+    private boolean selecionado,permitirSeleccion=true;
     private TableLayout tblResultados;
     private JSONArray dtPlanTrabajo,dtRegistroProduccion;
     private EditText txtOperador,txtEstacion,txtPlan,txtReal;
@@ -164,8 +164,10 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
                     tr.setBackgroundResource(R.drawable.selector);
 
 
-                    tr.setOnClickListener(this);
-                    tr.setOnFocusChangeListener(this);
+                    if(permitirSeleccion) {
+                        tr.setOnClickListener(this);
+                        tr.setOnFocusChangeListener(this);
+                    }
 
                     secuencia = new TextView(this);
                     secuencia.setText(Secuencia);
@@ -224,7 +226,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
     }
 
     private void inicializarDatos(){
-
+        permitirSeleccion=true;
         tblResultados=findViewById(R.id.datosProduccion);
         txtOperador=findViewById(R.id.txtOperador);
         txtEstacion=findViewById(R.id.txtEstacion);
@@ -243,6 +245,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
               )
             {
 
+                    permitirSeleccion=false;
                     findViewById(R.id.btnIniciar).setVisibility(View.GONE);
                     findViewById(R.id.btnFinTurno).setVisibility(View.GONE);
                     findViewById(R.id.btnparo).setVisibility(View.GONE);
