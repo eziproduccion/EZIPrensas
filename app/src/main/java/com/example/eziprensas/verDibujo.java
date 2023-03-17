@@ -556,7 +556,7 @@ public class verDibujo extends Entorno implements View.OnClickListener, View.OnF
         String authority = this.getApplicationContext().getPackageName() + ".fileprovider";
         Uri uriToFile = FileProvider.getUriForFile(this, authority, f);
         Intent shareIntent = new Intent(Intent.ACTION_VIEW);
-        shareIntent.setDataAndType(uriToFile, "application/*");
+        shareIntent.setDataAndType(uriToFile, "application/pdf");
         shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
 

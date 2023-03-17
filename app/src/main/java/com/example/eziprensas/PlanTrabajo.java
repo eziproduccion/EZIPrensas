@@ -46,7 +46,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
 
     //region Atributos
     private  TextView lblTitulo;
-    private int index;
+    private int index,primerRegistro;
     private Chronometer cronometro;
     private boolean selecionado,permitirSeleccion=true;
     private TableLayout tblResultados;
@@ -159,6 +159,13 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
                     tr = new TableRow(this);
 
                     tr.setId(id);
+
+                    if(i==0)
+                        tr.setTag(1);
+                    else
+                        tr.setTag(0);
+
+
                     tr.setFocusableInTouchMode(true);
                     tr.setFocusable(true);
                     tr.setBackgroundResource(R.drawable.selector);
@@ -594,6 +601,9 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
                     TableRow row = (TableRow) v;
                     index=row.getId();
 
+                    if(row.getTag() != null)
+                       primerRegistro= (int) row.getTag();
+
                     JSONObject obj;
 
                     for (int i=0;i < dtPlanTrabajo.length();i++){
@@ -742,7 +752,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
 
                         if(nInstancia.DsDatos().getJSONObject(0).getInt("exito")==1){
 
-                            if(index==1)
+                            if(primerRegistro==1)
                                 GuardaRegistroFin();
                             else{
 
