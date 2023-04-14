@@ -271,6 +271,22 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content">
 
+
+                        <Button
+                            android:id="@+id/btnNuevaLinea"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:background="@drawable/select_button"
+                            android:padding="5dp"
+                            android:text="NUEVA LINEA"
+                            android:onClick="onClick"
+                            android:layout_marginRight="10dp"
+                            android:layout_marginLeft="10dp"
+                            android:textColor="@color/select_button_color"
+                            android:textSize="12sp" />
+
+
                         <Button
                             android:id="@+id/btnFinTurno"
                             android:layout_width="wrap_content"
@@ -283,6 +299,8 @@
                             android:layout_marginRight="10dp"
                             android:textColor="@color/select_button_color"
                             android:textSize="12sp" />
+
+
 
                     </LinearLayout>
 

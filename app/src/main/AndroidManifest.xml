@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-feature android:name="android.hardware.camera.autofocus" />
+    <uses-feature android:name="android.hardware.camera" />
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <application
         android:name=".ServicioJSON"
         android:allowBackup="true"
@@ -10,8 +17,10 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true">
-
-        <activity android:name=".verDibujo"></activity>
+        <activity
+            android:name=".NuevaLinea"
+            android:exported="false" />
+        <activity android:name=".verDibujo" />
         <activity
             android:name=".pantallaCalidad"
             android:screenOrientation="landscape" />
@@ -21,7 +30,7 @@
         <activity
             android:name=".Corte"
             android:screenOrientation="landscape"
-            android:windowSoftInputMode="stateAlwaysHidden"></activity>
+            android:windowSoftInputMode="stateAlwaysHidden" />
         <activity
             android:name=".Setup"
             android:screenOrientation="landscape"
@@ -41,7 +50,6 @@
         <activity
             android:name=".configurarserver"
             android:screenOrientation="landscape" />
-
         <activity
             android:name=".MainActivity"
             android:screenOrientation="landscape"
@@ -52,11 +60,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
         <activity android:name=".QrCodeScannerActivity" />
         <activity android:name=".ScannerQR" />
-
-
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -67,16 +72,6 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_provider_paths" />
         </provider>
-
-
     </application>
-    <uses-feature android:name="android.hardware.camera.autofocus" />
-    <uses-feature android:name="android.hardware.camera" />
-
-    <uses-permission android:name="android.permission.CAMERA" />
-
-    <uses-permission android:name="android.permission.INTERNET" />
-
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
 </manifest>

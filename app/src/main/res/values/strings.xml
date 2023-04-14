@@ -15,5 +15,6 @@
     <string name="paro">REGISTRO DE PARO</string>
     <string name="pcalidad">INSPECCION DE CALIDAD</string>
     <string name="verDibujo">VER DIBUJO</string>
+    <string name="NuevaLinea">Plan de trabajo</string>
 
 </resources>

@@ -233,7 +233,7 @@ public class verDibujo extends Entorno implements View.OnClickListener, View.OnF
 
     private void ConsultaDibujo( String tamaño) {
         imgDibujo=findViewById(R.id.imgFoto);
-        Log.e("url",BuildConfig.ACCESS_ISOMETRICO + numeroParte + "&Tamaño="+tamaño);
+        Log.e("url", BuildConfig.ACCESS_ISOMETRICO + numeroParte + "&Tamaño="+tamaño);
         Picasso.with(this)
                 .load(BuildConfig.ACCESS_ISOMETRICO + numeroParte + "&Tamaño="+tamaño)
                 .placeholder(R.drawable.img_download)

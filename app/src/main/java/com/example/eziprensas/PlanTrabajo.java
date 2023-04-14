@@ -555,6 +555,12 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
             startActivity(pop);
         }
 
+        else  if(view==findViewById(R.id.btnNuevaLinea)){
+
+            Intent pop = new Intent(PlanTrabajo.this, NuevaLinea.class);
+            startActivity(pop);
+        }
+
         else if(view==findViewById(R.id.btnFinTurno)){
 
             op = evento.cerrarSession;
