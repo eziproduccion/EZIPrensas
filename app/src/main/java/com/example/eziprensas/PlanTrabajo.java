@@ -262,6 +262,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
 
         if(vista==2){
             ((Button)findViewById(R.id.btnFinTurno)).setText("REGRESAR");
+            ((Button)findViewById(R.id.btnNuevaLinea)).setVisibility(View.VISIBLE);
         }
 
 
@@ -556,9 +557,9 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
         }
 
         else  if(view==findViewById(R.id.btnNuevaLinea)){
-
+            nInstancia.Pantalla(OpcionPantalla.NUEVAlINEA.toString());
             Intent pop = new Intent(PlanTrabajo.this, NuevaLinea.class);
-            startActivity(pop);
+            startActivityForResult(pop,1);
         }
 
         else if(view==findViewById(R.id.btnFinTurno)){
@@ -806,14 +807,9 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
 
             }
         }
-        else {
-
-            if (requestCode == 2) {
-
-                if (resultCode == 1) {
-
-
-                }
+        else if (nInstancia.Pantalla().equals(OpcionPantalla.NUEVAlINEA.toString())) {
+            if(resultCode > 0){
+                ConsultaPlan();
             }
         }
 
@@ -827,6 +823,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
             if (nInstancia.Pantalla().equals(OpcionPantalla.SUP.toString())
                     || nInstancia.Pantalla().equals(OpcionPantalla.IC.toString())
                     || nInstancia.Pantalla().equals(OpcionPantalla.PRC.toString())
+                    || nInstancia.Pantalla().equals(OpcionPantalla.NUEVAlINEA.toString())
             )
             {
                 Intent intent=new Intent();

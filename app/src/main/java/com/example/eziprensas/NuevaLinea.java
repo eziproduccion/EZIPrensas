@@ -10,6 +10,9 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AlertDialog;
 
 import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
@@ -31,21 +34,15 @@ import java.util.ArrayList;
 
 public class NuevaLinea extends Entorno  {
 
-    private TextInputEditText txtNumeroParte;
+    private TextInputEditText txtNumeroParte,txtSecuencia,txtCantidad;
+    private TextView lblMaquina;
     private ListView listaMaterial;
     private ProgressDialog progreso;
     private int idMaterial=0;
     private enum evento{
 
-        ConsultaPlanTrabajo,
-        iniciarSetup,
-        cerrarSession,
-        finTurno,
-        confirmacion,
-        Regresar,
-        Autorizacion,
-        validarPlan,
         BuscarNumero,
+        GuardarSecuencia
 
 
     }
@@ -57,10 +54,13 @@ public class NuevaLinea extends Entorno  {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_nueva_linea);
         txtNumeroParte=findViewById(R.id.txtMaterial);
+        txtSecuencia=findViewById(R.id.txtSecuencia);
+        txtCantidad=findViewById(R.id.txtCantidad);
         listaMaterial=findViewById(R.id.lstMaterial);
         listaMaterial.setVisibility(View.GONE);
+        lblMaquina=findViewById(R.id.lblMaquina);
+        lblMaquina.setText(nInstancia.Maquina());
     }
-
 
     public void onClick(View view) {
 
@@ -73,9 +73,18 @@ public class NuevaLinea extends Entorno  {
 
         }
 
+        else if(view==findViewById(R.id.btnGuardar)){
+           if(idMaterial > 0
+           && !txtSecuencia.getText().toString().equals("")
+           && !txtCantidad.getText().toString().equals(""))
+           {
+               Guardar();
+           }
+           else
+               nInstancia.Message("Favor de capturar todos los campos");
+        }
+
     }
-
-
 
     private void BuscarNumeroParte(String valor){
 
@@ -127,14 +136,160 @@ public class NuevaLinea extends Entorno  {
                     Entorno.MostrarMensajeCorto(nInstancia.Message(),this);
                 }
 
-            }
+            } else if (op==evento.GuardarSecuencia) {
 
+                AlertDialog.Builder builder = new AlertDialog.Builder(NuevaLinea.this);
+                builder.setTitle("Resultado:");
+                builder.setPositiveButton("Aceptar", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+
+                       if (nInstancia.Exito()){
+                           Intent intent=new Intent();
+                           setResult(1,intent);
+                           finish();
+                       }
+                    }
+                });
+
+                builder.setMessage(nInstancia.Message());
+                AlertDialog alert1 = builder.create();
+                alert1.setCancelable(false);
+                alert1.setCanceledOnTouchOutside(false);
+                alert1.show();
+
+            }
 
 
         }
     }
 
+    private void Guardar(){
 
+
+        try{
+
+            progreso = new ProgressDialog(this);
+            progreso.setMessage("Cargando ...");
+            progreso.setTitle("Guardando secuencia de material");
+            progreso.setOnDismissListener(this);
+            progreso.setCancelable(false);
+            progreso.show();
+
+            op=evento.GuardarSecuencia;
+            JSONArray datos=new JSONArray();
+            JSONObject obj= new JSONObject();
+            obj.put("idEstacionRuta",nInstancia.IdEstacionRuta());
+            obj.put("idUsuario",nInstancia.IdUsuario());
+            obj.put("idMaterial",idMaterial);
+            obj.put("idPlanta",nInstancia.IdPlanta());
+            obj.put("cantidad",txtCantidad.getText().toString());
+            obj.put("secuencia",txtSecuencia.getText().toString());
+            obj.put("idPlanProduccion",nInstancia.IdPlanProducion());
+            datos.put(obj);
+
+            Ejectar(nInstancia.Liga()+"ConsultaGenerica",datos.toString(),"Produccion.spModificarSecuencia");
+
+        }catch (JSONException ex){
+
+            nInstancia.Message(ex.getMessage());
+            nInstancia.Exito(false);
+            if(progreso != null){
+                if(progreso.isShowing()){
+                    progreso.dismiss();
+                }
+            }
+        }
+
+    }
+
+    private void Ejectar(final String url,final String param,final String storeProcedure){
+
+        JsonArrayRequest sr = new JsonArrayRequest(url + "?dato="+param+"&storeProcedure="+storeProcedure, new Response.Listener<JSONArray>() {
+            @Override
+            public void onResponse(JSONArray response) {
+
+                if(response !=null) {
+
+                    nInstancia.Exito(true);
+                    JSONObject dtResult= null;
+                    try {
+
+                        dtResult = response.getJSONObject(0);
+                        if (dtResult.getInt("exito")==1){
+
+                            nInstancia.Exito(true);
+                            nInstancia.Message(Mensajes.get("MSGSAVE"));
+
+                        }
+                        else{
+
+                            nInstancia.Exito(false);
+                            nInstancia.Message(Mensajes.get("MSGQUERY1"));
+                        }
+
+
+
+                    } catch (JSONException e) {
+                        throw new RuntimeException(e);
+                    }
+
+
+                }
+                else{
+
+                    nInstancia.Exito(false);
+                    nInstancia.Message(Mensajes.get("MSGQUERY1"));
+
+                }
+
+                if(progreso != null){
+                    if(progreso.isShowing()){
+                        progreso.dismiss();
+                    }
+                }
+
+
+            }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+
+                nInstancia.Message("Conexión débil o sin acceso a internet!");
+
+                if (error instanceof NetworkError) {
+                    nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!");
+                } else if (error instanceof ServerError) {
+                    nInstancia.Message("El servidor no esta en linea. Por favor intentelo mas tarde!!");
+                } else if (error instanceof AuthFailureError) {
+                    nInstancia.Message("Fallo en la autenticación...Por favor verifica la conexión!");
+                } else if (error instanceof ParseError) {
+                    nInstancia.Message("Fallo al enlazar la informacion! Por favor intentelo mas tarde!!");
+                } else if (error instanceof NoConnectionError) {
+                    nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!!");
+                } else if (error instanceof TimeoutError) {
+                    nInstancia.Message("Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.");
+                }
+
+
+                if(progreso != null){
+                    if(progreso.isShowing()){
+                        progreso.dismiss();
+                    }
+                }
+                nInstancia.Exito(false);
+
+            }
+        }){
+        };
+
+        sr.setRetryPolicy(new DefaultRetryPolicy(
+                DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 10,
+                0,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        ServicioJSON.getInstance().addToRequestQueue(sr);
+
+    }
 
     private void ConsultaNumeroMaterial(final String url,final String param,final String storeProcedure){
 

@@ -56,11 +56,12 @@
                 </TextView>
 
                 <TextView
+                    android:id="@+id/lblMaquina"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:layout_marginLeft="10dp"
-                    android:text="P4 - Trubend 5130"
+                    android:text=""
                     android:textColor="@android:color/black"
                     android:textSize="18sp">
 

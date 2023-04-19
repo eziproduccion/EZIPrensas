@@ -279,6 +279,7 @@
                             android:layout_gravity="center_horizontal"
                             android:background="@drawable/select_button"
                             android:padding="5dp"
+                            android:visibility="gone"
                             android:text="NUEVA LINEA"
                             android:onClick="onClick"
                             android:layout_marginRight="10dp"

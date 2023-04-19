@@ -70,7 +70,7 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
     private String urlAuthenticate = BuildConfig.ACCESS_AUTHENTICATE;
     public static final int  MY_TIMEOUT = 40000; //40 Segundos
     //region Atributos
-    private String liga,ligaProduccion,planta,usuario,contraseña,nombreUsuario,message,tagbutton,folioCaptura,directorio2,pantalla,buscarParametro,anexo,nombreArchivo;
+    private String liga,ligaProduccion,planta,usuario,contraseña,nombreUsuario,message,tagbutton,folioCaptura,directorio2,pantalla,buscarParametro,anexo,nombreArchivo,maquina;
     private int idMaterial,idUsuario,idEstacionRuta,idPlanProducion,idRegistroTurno,idRegistroProduccion,secuenciaPlan,idPerfil,idPlanta,idSupervisor;
     public static int theme,title,pantallaParo,idParo,idTipoRegistroPendiente,vista;
     private JSONArray dtGenerico,dtSession,dtParametroValue,dtPermisos,dtConfiguracion,dsDatos,dtGafete,dsParos,dsMotivosParo,dtAutoriza;
@@ -128,7 +128,8 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
         IC,
         PLN,
         CAL,
-        PRC
+        PRC,
+        NUEVAlINEA
     }
 
     public JSONArray DtSession(){
@@ -169,6 +170,14 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
     public void Context(Context context){
         this.context=context;
+    }
+
+    public String Maquina(){
+        return this.maquina;
+    }
+
+    public void Maquina(String maquina){
+        this.maquina=maquina;
     }
 
     public String Anexo(){
@@ -1733,59 +1742,6 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
             Log.e("BadEZI","Error en el try inicial del Server TOKEN");
         }
     }
-
-    /*
-    public void getArchivo(final String url, final String nombreArchivo, final Context context){
-
-        pd = new ProgressDialog(context);
-        pd.setMessage("Cargando ...");
-        pd.setTitle("Consultando PDF");
-        pd.setOnDismissListener(this);
-        pd.setCancelable(false);
-
-        pd.show();
-        InputStreamVolleyRequest request = new InputStreamVolleyRequest(Request.Method.GET, (urlCustomersDownload+url),
-                new Response.Listener<byte[]>() {
-                    @Override
-                    public void onResponse(byte[] response) {
-                        // TODO handle the response
-
-                    }
-                }, new Response.ErrorListener() {
-
-            @Override
-            public void onErrorResponse(VolleyError error) {
-                // TODO handle the error
-                if (error instanceof NetworkError) {
-                    nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!");
-                } else if (error instanceof ServerError) {
-                    nInstancia.Message("No se encontro el archivo o el archivo esta dañado");
-                } else if (error instanceof AuthFailureError) {
-                    nInstancia.Message("Fallo en la autenticación...Por favor verifica la conexión!");
-                } else if (error instanceof ParseError) {
-                    nInstancia.Message("Fallo al enlazar la informacion! Por favor intentelo mas tarde!!");
-                } else if (error instanceof NoConnectionError) {
-                    nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!!");
-                } else if (error instanceof TimeoutError) {
-                    nInstancia.Message("Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.");
-                }
-
-                nInstancia.Exito(false);
-                if(pd != null){
-                    if(pd.isShowing()){
-                        pd.dismiss();
-                    }
-                }
-
-            }
-        }, null);
-
-        // RequestQueue mRequestQueue = Volley.newRequestQueue(getApplicationContext(), new HurlStack());
-        ServicioJSON.getInstance().addToRequestQueue(request);
-
-
-    }
-    */
 
     public void getArchivo(final String url, final String nombreArchivo){
         InputStreamVolleyRequest request = new InputStreamVolleyRequest(Request.Method.GET, (urlCustomersDownload+url),"",

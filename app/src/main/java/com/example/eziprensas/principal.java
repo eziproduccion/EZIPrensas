@@ -169,11 +169,9 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
     @Override
     public void onFocusChange(View v, boolean hasFocus) {
         if( v!= null){
-
             if(hasFocus) {
 
                 try{
-
                 selecionado=true;
                 TableRow row = (TableRow) v;
                 idEstacionRuta=row.getId();
@@ -185,15 +183,13 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
                     obj=dtEstatusProducion.getJSONObject(i);
 
                     if(obj.getInt("idEstacionRuta")==idEstacionRuta){
-
                         nInstancia.IdEstacionRuta(idEstacionRuta);
                         nInstancia.IdMaterial(obj.getInt("IdMaterial"));
+                        nInstancia.Maquina(obj.getString("estacion"));
                         nInstancia.RowEstatusProduccion(obj);
                         break;
                     }
                 }
-
-
 
             } catch (JSONException e) {
                 e.printStackTrace();
