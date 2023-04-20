@@ -1,7 +1,7 @@
 <resources>
 
-    <string name="app_name">Producción EZI 1.2.4</string>
-    <string name="app_namePruebas">EPS Pruebas 1.2.4</string>
+    <string name="app_name">Producción EZI 1.2.5</string>
+    <string name="app_namePruebas">EPS Pruebas 1.2.5</string>
     <string name="app_nameLocal">EPS local</string>
     <string name="Usuario">Usuario</string>
     <string name="contraseña">Contraseña</string>
