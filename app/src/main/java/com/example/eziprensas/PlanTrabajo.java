@@ -1,14 +1,21 @@
 package com.example.eziprensas;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.Dialog;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.Chronometer;
 import android.widget.EditText;
@@ -51,7 +58,12 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
     private boolean selecionado,permitirSeleccion=true;
     private TableLayout tblResultados;
     private JSONArray dtPlanTrabajo,dtRegistroProduccion;
-    private EditText txtOperador,txtEstacion,txtPlan,txtReal;
+    private EditText txtOperador,txtEstacion,txtPlan,txtReal,txtNoPlan;
+    private TextView lblNoPlan;
+    private  Button btnSiConfir,btnNoConfirm,btnEliminar;
+    public Dialog popConfirmacionPlanActivo;
+    public  ProgressDialog progD;
+
 
     @Override
     public void onChronometerTick(Chronometer chronometer) {
@@ -94,7 +106,8 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
         confirmacion,
         Regresar,
         Autorizacion,
-        validarPlan
+        validarPlan,
+        EliminaSecuencia
 
 
     }
@@ -103,6 +116,60 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
     //endregion
 
     //region Metodos y funciones
+
+
+    public void showpopConfirmacion(String mensaje){
+
+        popConfirmacionOperacion = new Dialog(this);
+        popConfirmacionOperacion.setContentView(R.layout.popconfirmacion);
+        popConfirmacionOperacion.setCanceledOnTouchOutside(false);
+        popConfirmacionOperacion.setCancelable(false);
+        popConfirmacionOperacion.setOnDismissListener(this);
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams();
+        btnSi=popConfirmacionOperacion.findViewById(R.id.btnsi);
+        btnSi.setOnClickListener(this);
+        btnNo=popConfirmacionOperacion.findViewById(R.id.btnno);
+        btnNo.setOnClickListener(this);
+        txtNoPlan=popConfirmacionOperacion.findViewById(R.id.txtMensaje);
+        txtNoPlan.setInputType(InputType.TYPE_CLASS_NUMBER);
+        txtNoPlan.setVisibility(View.GONE);
+        lblNoPlan=popConfirmacionOperacion.findViewById(R.id.lblMensaje);
+        lblNoPlan.setText(mensaje);
+        lp.copyFrom(popConfirmacionOperacion.getWindow().getAttributes());
+        lp.width = WindowManager.LayoutParams.WRAP_CONTENT;
+        lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
+        popConfirmacionOperacion.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        popConfirmacionOperacion.show();
+        popConfirmacionOperacion.getWindow().setAttributes(lp);
+
+    }
+
+
+    public void showpop(String mensaje){
+
+        popConfirmacionPlanActivo = new Dialog(this);
+        popConfirmacionPlanActivo.setContentView(R.layout.popconfirmacion);
+        popConfirmacionPlanActivo.setCanceledOnTouchOutside(false);
+        popConfirmacionPlanActivo.setCancelable(false);
+        popConfirmacionPlanActivo.setOnDismissListener(this);
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams();
+        btnSiConfir=popConfirmacionPlanActivo.findViewById(R.id.btnsi);
+        btnSiConfir.setOnClickListener(this);
+        btnNoConfirm=popConfirmacionPlanActivo.findViewById(R.id.btnno);
+        btnNoConfirm.setOnClickListener(this);
+        txtNoPlan=popConfirmacionPlanActivo.findViewById(R.id.txtMensaje);
+        txtNoPlan.setInputType(InputType.TYPE_CLASS_NUMBER);
+        //txtNoPlan.setVisibility(View.GONE);
+        lblNoPlan=popConfirmacionPlanActivo.findViewById(R.id.lblMensaje);
+        lblNoPlan.setText(mensaje);
+        lp.copyFrom(popConfirmacionPlanActivo.getWindow().getAttributes());
+        lp.width = WindowManager.LayoutParams.WRAP_CONTENT;
+        lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
+        popConfirmacionPlanActivo.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        popConfirmacionPlanActivo.show();
+        popConfirmacionPlanActivo.getWindow().setAttributes(lp);
+
+    }
 
     private void CargaDatos(){
 
@@ -241,6 +308,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
         txtReal=findViewById(R.id.txtReal);
         cronometro=findViewById(R.id.cronometro);
         cronometro.setOnChronometerTickListener(this);
+        btnEliminar=findViewById(R.id.btnEliminar);
         cronometro.start();
 
         ConsultaPlan();
@@ -261,8 +329,19 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
         }
 
         if(vista==2){
+
             ((Button)findViewById(R.id.btnFinTurno)).setText("REGRESAR");
-            ((Button)findViewById(R.id.btnNuevaLinea)).setVisibility(View.VISIBLE);
+
+            if(nInstancia.Pantalla()!=null){
+
+                if(nInstancia.Pantalla().equals(OpcionPantalla.PRC.toString())) {
+                    findViewById(R.id.btnNuevaLinea).setVisibility(View.VISIBLE);
+                    findViewById(R.id.btnEliminar).setVisibility(View.VISIBLE);
+                }
+
+            }
+
+
         }
 
 
@@ -271,6 +350,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
     private void ConsultaPlan(){
 
         try{
+
 
             op=evento.ConsultaPlanTrabajo;
             JSONArray param= new JSONArray();
@@ -286,7 +366,6 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
             nInstancia.Exito(false);
             nInstancia.Message(ex.getMessage());
         }
-
 
     }
 
@@ -316,7 +395,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
 
     public void detallePlan(final String url,final String param,final String storeProcedure,final Context context){
 
-        nInstancia.Exito(false);
+        nInstancia.Message("");
         pd = new ProgressDialog(context);
         pd.setMessage("Cargando ...");
         pd.setTitle("Consultando información");
@@ -324,113 +403,230 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
         pd.setCancelable(false);
 
         pd.show();
-        mThread = new Thread() {
+
+        JsonArrayRequest sr = new JsonArrayRequest(url + "?dato="+param+"&storeProcedure="+storeProcedure, new Response.Listener<JSONArray>() {
             @Override
-            public void run() {
+            public void onResponse(JSONArray response) {
 
-                JsonArrayRequest sr = new JsonArrayRequest(url + "?dato="+param+"&storeProcedure="+storeProcedure, new Response.Listener<JSONArray>() {
-                    @Override
-                    public void onResponse(JSONArray response) {
+                if(response !=null) {
 
-                        if(response !=null) {
+                    if(response.length() > 0) {
 
-                            if(response.length() > 0) {
+                        dtPlanTrabajo=response;
+                        nInstancia.Exito(true);
 
-                                dtPlanTrabajo=response;
-                                    nInstancia.Exito(true);
-
-                            }else{
-                                nInstancia.Exito(false);
-                                nInstancia.Message(Mensajes.get("MSGQUERY1"));
-                            }
-
-                        }else{
-
-                            nInstancia.Exito(false);
-                            nInstancia.Message(Mensajes.get("MSGQUERY1"));
-                        }
-
-
-                        if(pd != null){
-                            if(pd.isShowing()){
-                                pd.dismiss();
-                            }
-                        }
-
-                    }
-                }, new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-
-                        nInstancia.Message("Conexión débil o sin acceso a internet!");
-
-                        if (error instanceof NetworkError) {
-                            nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!");
-                        } else if (error instanceof ServerError) {
-                            nInstancia.Message("El servidor no esta en linea. Por favor intentelo mas tarde!!");
-                        } else if (error instanceof AuthFailureError) {
-                            nInstancia.Message("Fallo en la autenticación...Por favor verifica la conexión!");
-                        } else if (error instanceof ParseError) {
-                            nInstancia.Message("Fallo al enlazar la informacion! Por favor intentelo mas tarde!!");
-                        } else if (error instanceof NoConnectionError) {
-                            nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!!");
-                        } else if (error instanceof TimeoutError) {
-                            nInstancia.Message("Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.");
-                        }
-
-
-                        if(pd != null){
-                            if(pd.isShowing()){
-                                pd.dismiss();
-                            }
-                        }
+                    }else{
                         nInstancia.Exito(false);
-
+                        nInstancia.Message(Mensajes.get("MSGQUERY1"));
                     }
-                }){
-                };
 
-                sr.setRetryPolicy(new DefaultRetryPolicy(
-                        DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 10,
-                        DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-                        DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+                }else{
+
+                    nInstancia.Exito(false);
+                    nInstancia.Message(Mensajes.get("MSGQUERY1"));
+                }
 
 
-                ServicioJSON.getInstance().addToRequestQueue(sr);
+                if(pd != null){
+                    if(pd.isShowing()){
+                        pd.dismiss();
+                    }
+                }
 
             }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
 
+                nInstancia.Message("Conexión débil o sin acceso a internet!");
+
+                if (error instanceof NetworkError) {
+                    nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!");
+                } else if (error instanceof ServerError) {
+                    nInstancia.Message("El servidor no esta en linea. Por favor intentelo mas tarde!!");
+                } else if (error instanceof AuthFailureError) {
+                    nInstancia.Message("Fallo en la autenticación...Por favor verifica la conexión!");
+                } else if (error instanceof ParseError) {
+                    nInstancia.Message("Fallo al enlazar la informacion! Por favor intentelo mas tarde!!");
+                } else if (error instanceof NoConnectionError) {
+                    nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!!");
+                } else if (error instanceof TimeoutError) {
+                    nInstancia.Message("Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.");
+                }
+
+
+                if(pd != null){
+                    if(pd.isShowing()){
+                        pd.dismiss();
+                    }
+                }
+                nInstancia.Exito(false);
+
+            }
+        }){
         };
-        mThread.start();
+
+        sr.setRetryPolicy(new DefaultRetryPolicy(
+                DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 10,
+                0,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+
+        ServicioJSON.getInstance().addToRequestQueue(sr);
+
 
 
 
     }
 
-    private void GuardaRegistroProduccion(){
+    private void QuitarPlan(){
 
         try{
 
+            op=evento.EliminaSecuencia;
             JSONArray param= new JSONArray();
             JSONObject dato= new JSONObject();
-            dato.put("idPlanProduccion",0);
             dato.put("idEstacionRuta",nInstancia.IdEstacionRuta());
-            dato.put("secuenciaProduccion",0);
-            dato.put("idRegistroTurno",nInstancia.IdRegistroTurno());
-            dato.put("idRegistroProduccion",0);
-            dato.put("idTipoRegistro",5);
             dato.put("idUsuario",nInstancia.IdUsuario());
-            dato.put("tipoFecha","INICIO");
+            dato.put("noPlan",txtNoPlan.getText().toString());
             param.put(dato);
 
-            Registrar(nInstancia.Liga()+"ConsultaGenerica",param.toString(),"sptabletRegistrarProduccion");
+            Ejecutar(nInstancia.Liga()+"ConsultaGenerica",param.toString(),"sptabletEliminaSecuencia");
 
-
-        }catch (JSONException ex){
-            nInstancia.Message(ex.getMessage());
-            nInstancia.Exito(false);
 
         }
+        catch (JSONException ex){
+        }
+
+
+    }
+
+    private void Ejecutar(String url,String param,String storeProcedure){
+
+
+        progD = new ProgressDialog(PlanTrabajo.this);
+        progD.setMessage("Cargando ...");
+        progD.setTitle("Eliminando información");
+        progD.setOnDismissListener(this);
+        progD.setCancelable(false);
+        progD.show();
+
+        JsonArrayRequest sr = new JsonArrayRequest(url + "?dato="+param+"&storeProcedure="+storeProcedure, new Response.Listener<JSONArray>() {
+            @Override
+            public void onResponse(JSONArray response) {
+
+                if(response !=null) {
+
+                    if(response.length() > 0) {
+
+                        if(progD != null){
+                            if(progD.isShowing()){
+                                progD.dismiss();
+                            }
+                        }
+
+
+                        try {
+                            if (response.getJSONObject(0).getInt("exito")==1){
+                                Thread.sleep(500);
+                                ConsultaPlan();
+                            }
+                            else{
+
+                                String mensaje= String.valueOf(response.getJSONObject(0).getInt("mensaje"));
+
+                                AlertDialog.Builder builder = new AlertDialog.Builder(PlanTrabajo.this);
+                                builder.setTitle("Resultado:");
+                                builder.setPositiveButton("Aceptar", new DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(DialogInterface dialog, int which) {
+
+                                    }
+                                });
+
+                                builder.setMessage(mensaje);
+                                AlertDialog alert1 = builder.create();
+                                alert1.setCancelable(false);
+                                alert1.setCanceledOnTouchOutside(false);
+                                alert1.show();
+
+                            }
+
+
+
+                        }
+                        catch (JSONException e) {
+                            if(progD != null){
+                                if(progD.isShowing()){
+                                    progD.dismiss();
+                                }
+                            }
+                            throw new RuntimeException(e);
+                        } catch (InterruptedException e) {
+                            throw new RuntimeException(e);
+                        }
+                    }
+
+                    else{
+
+                        if(progD != null){
+                            if(progD.isShowing()){
+                                progD.dismiss();
+                            }
+                        }
+                    }
+
+                }
+
+                else{
+
+                    if(progD != null){
+                        if(progD.isShowing()){
+                            progD.dismiss();
+                        }
+                    }
+                }
+
+            }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+
+
+
+                if (error instanceof NetworkError) {
+                    nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!");
+                } else if (error instanceof ServerError) {
+                    nInstancia.Message("El servidor no esta en linea. Por favor intentelo mas tarde!!");
+                } else if (error instanceof AuthFailureError) {
+                    nInstancia.Message("Fallo en la autenticación...Por favor verifica la conexión!");
+                } else if (error instanceof ParseError) {
+                    nInstancia.Message("Fallo al enlazar la informacion! Por favor intentelo mas tarde!!");
+                } else if (error instanceof NoConnectionError) {
+                    nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!!");
+                } else if (error instanceof TimeoutError) {
+                    nInstancia.Message("Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.");
+                }
+
+
+                if(progD != null){
+                    if(progD.isShowing()){
+                        progD.dismiss();
+                    }
+                }
+
+
+            }
+        }){
+        };
+
+        sr.setRetryPolicy(new DefaultRetryPolicy(
+                DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 10,
+                0,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+
+        ServicioJSON.getInstance().addToRequestQueue(sr);
 
 
     }
@@ -518,30 +714,12 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
     public void onClick(View view) {
 
         if(view==findViewById(R.id.btnIniciar)){
-
             if(selecionado){
-
                 validarPlan();
-                /*
-                if(index==1)
-                GuardaRegistroFin();
-                else{
-
-                    op= evento.Autorizacion;
-                    nInstancia.TagButton("ProcesoUsuario");
-                    nInstancia.BuscarParametro("brincarSecuencia");
-                    Intent pop = new Intent(PlanTrabajo.this, Autorizacion.class);
-                    pop.putExtra("mostrarPantalla", false);
-                    startActivityForResult(pop,2);
-                }*/
-
             }
             else{
-
                 Entorno.MostrarMensajeCorto(Entorno.Mensajes.get("MSGQUERY2"),this);
-
             }
-
         }
 
         else if(view==findViewById(R.id.btnActualizar)){
@@ -578,7 +756,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
                 mensaje ="Estas seguro que deseas regresar, ¿Desea continuar?";
             }
 
-            showpop(mensaje);
+            showpopConfirmacion(mensaje);
         }
 
 
@@ -591,6 +769,25 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
         else if (view==btnNo){
             nInstancia.Exito(false);
             popConfirmacionOperacion.dismiss();
+        }
+
+        else if (view==btnSiConfir) {
+            String plan= txtNoPlan.getText().toString();
+            if(!plan.equals("")){
+                popConfirmacionPlanActivo.dismiss();
+                QuitarPlan();
+            }
+            else
+                Entorno.MostrarMensajeCorto("Favor de ingresar el numero de secuencia",PlanTrabajo.this);
+
+        }
+
+        else if(view==btnEliminar){
+            showpop("Favor de ingresar secuencia a eliminar");
+        }
+
+        else if (view==btnNoConfirm) {
+            popConfirmacionPlanActivo.dismiss();
         }
 
 
@@ -644,6 +841,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
         }
     }
 
+    @SuppressLint("SuspiciousIndentation")
     @Override
     public void onDismiss(final DialogInterface dialog) {
         super.onDismiss(dialog);
@@ -651,11 +849,12 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
         if (activity instanceof DialogInterface.OnDismissListener) {
             ((DialogInterface.OnDismissListener) activity).onDismiss(dialog);
 
-            if(op == evento.ConsultaPlanTrabajo){
+             if(op == evento.ConsultaPlanTrabajo){
 
                 if(!nInstancia.Exito()){
 
-                    Entorno.MostrarMensajeCorto(nInstancia.Message(),this);
+                    if(!nInstancia.Message().equals(""))
+                    Entorno.MostrarMensajeCorto(nInstancia.Message(),PlanTrabajo.this);
                 }
 
                 else
@@ -832,7 +1031,6 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
             }
         }
 
-       // super.onBackPressed();
     }
 
     //endregion

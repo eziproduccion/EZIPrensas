@@ -129,7 +129,6 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
                     obj.put("version", getString(R.string.app_version));
                     aux.put(obj);
 
-
                     Consulta(Entorno.getInstance().Liga() + "ConsultaGenerica", aux.toString(), "sptabletConsultaUltimoRegistro", this);
                 }
 
@@ -376,35 +375,6 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
         super.onActivityResult(requestCode, resultCode, data);
 
 
-        /*
-        try{
-
-            if(requestCode==2)
-            {
-
-                if(resultCode == 1) {
-
-                    JSONArray param=new JSONArray();
-                    JSONObject obj= new JSONObject();
-                    obj.put("idPlanProduccion",nInstancia.IdPlanProducion());
-                    obj.put("idEstacionRuta",nInstancia.IdEstacionRuta());
-                    obj.put("secuenciaProduccion",nInstancia.SecuenciaPlan());
-                    obj.put("idUsuario",nInstancia.IdUsuario());
-                    obj.put("pantalla", OpcionPantalla.SUP);
-                    param.put(obj);
-                    consultaParosRegistrados(nInstancia.Liga() + "ConsultaGenerica", "sptabletConsultaParoProduccion", param.toString());
-
-                }
-            }
-
-
-
-        }catch (JSONException ex){
-
-
-        }
-
-        */
 
     }
 

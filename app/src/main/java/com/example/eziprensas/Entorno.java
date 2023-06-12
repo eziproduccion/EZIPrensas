@@ -647,8 +647,6 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
                     }
                 }
 
-               // Entorno.MostrarMensajeCorto(message,context);
-
             }
         }){
         };
@@ -833,7 +831,6 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
                 Entorno.MostrarMensajeCorto(message,context);
                 if(pd.isShowing()) {
                     pd.dismiss();
-                    //   mThread.interrupt();
                 }
 
 
@@ -1451,90 +1448,6 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
             e.printStackTrace();
         }
     }
-
-    /*
-    public void GetPDF(final int idMaterial,final int tipoArcivo, final Context context,final String storeProcedure) {
-        nInstancia.exito=false;
-        pd = new ProgressDialog(context);
-        pd.setMessage("Cargando ...");
-        pd.setTitle("Consultando PDF");
-        pd.setOnDismissListener(this);
-        pd.setCancelable(false);
-
-        pd.show();
-
-
-        mThread = new Thread() {
-            @Override
-            public void run() {
-
-                String mUrl = nInstancia.Liga()+"DownloadArchivoPDF"+"?idMaterial="+idMaterial+"&tipoArchivo="+tipoArcivo+"&storeProcedure="+storeProcedure;
-                InputStreamVolleyRequest request = new InputStreamVolleyRequest(Request.Method.GET, mUrl,
-                        new Response.Listener<byte[]>() {
-                            @Override
-                            public void onResponse(byte[] response) {
-                                // TODO handle the response
-
-                                try {
-                                    if (response != null) {
-                                        writeToFile(response);
-                                    }
-                                } catch (Exception e) {
-
-
-                                    nInstancia.message=e.getMessage();
-                                    if(pd != null){
-                                        if(pd.isShowing()){
-                                            pd.dismiss();
-                                        }
-                                    }
-                                }
-                            }
-                        }, new Response.ErrorListener() {
-
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-                        // TODO handle the error
-                        if (error instanceof NetworkError) {
-                            nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!");
-                        } else if (error instanceof ServerError) {
-                            nInstancia.Message("No se encontro el archivo o el archivo esta dañado");
-                        } else if (error instanceof AuthFailureError) {
-                            nInstancia.Message("Fallo en la autenticación...Por favor verifica la conexión!");
-                        } else if (error instanceof ParseError) {
-                            nInstancia.Message("Fallo al enlazar la informacion! Por favor intentelo mas tarde!!");
-                        } else if (error instanceof NoConnectionError) {
-                            nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!!");
-                        } else if (error instanceof TimeoutError) {
-                            nInstancia.Message("Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.");
-                        }
-
-
-                        if(pd != null){
-                            if(pd.isShowing()){
-                                pd.dismiss();
-                            }
-                        }
-
-                    }
-                }, null);
-
-                RequestQueue mRequestQueue = Volley.newRequestQueue(getApplicationContext(), new HurlStack());
-                mRequestQueue.add(request);
-
-
-            }
-
-        };
-        mThread.start();
-
-
-
-
-
-
-    }
-    */
 
     public void writeToFile(byte[] data) throws IOException {
 

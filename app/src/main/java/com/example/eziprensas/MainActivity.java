@@ -1,5 +1,6 @@
 package com.example.eziprensas;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -229,6 +230,7 @@ public class MainActivity extends Entorno implements View.OnClickListener {
         }
     }
 
+    @SuppressLint("SuspiciousIndentation")
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);

@@ -1,5 +1,6 @@
 package com.example.eziprensas;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.ProgressDialog;
 import android.content.Context;
@@ -210,6 +211,7 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
         inicializarDatos();
     }
 
+    @SuppressLint("SuspiciousIndentation")
     public void onClick(View view) {
 
         if(view==findViewById(R.id.btnIniciar)){
@@ -505,95 +507,86 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
         pd.setCancelable(false);
         pd.show();
 
-        mThread = new Thread() {
+        JsonArrayRequest sr = new JsonArrayRequest(url + "?dato="+param+"&storeProcedure="+storeProcedure, new Response.Listener<JSONArray>() {
             @Override
-            public void run() {
+            public void onResponse(JSONArray response) {
 
-                JsonArrayRequest sr = new JsonArrayRequest(url + "?dato="+param+"&storeProcedure="+storeProcedure, new Response.Listener<JSONArray>() {
-                    @Override
-                    public void onResponse(JSONArray response) {
+                if(response !=null) {
 
-                        if(response !=null) {
+                    if(response.length() > 0) {
 
-                            if(response.length() > 0) {
-
-                                GuardaRegistroProduccion();
-
-                            }
-
-                            else{
-                                nInstancia.Exito(false);
-                                nInstancia.Message(Mensajes.get("MSGQUERY1"));
-
-                                if(pd != null){
-                                    if(pd.isShowing()){
-                                        pd.dismiss();
-                                    }
-                                }
-                            }
-
-                        }
-
-                        else{
-
-                            nInstancia.Exito(false);
-                            nInstancia.Message(Mensajes.get("MSGQUERY1"));
-
-                            if(pd != null){
-                                if(pd.isShowing()){
-                                    pd.dismiss();
-                                }
-                            }
-                        }
-
-
-
+                        GuardaRegistroProduccion();
 
                     }
-                }, new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
 
-                        nInstancia.Message("Conexión débil o sin acceso a internet!");
-
-                        if (error instanceof NetworkError) {
-                            nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!");
-                        } else if (error instanceof ServerError) {
-                            nInstancia.Message("El servidor no esta en linea. Por favor intentelo mas tarde!!");
-                        } else if (error instanceof AuthFailureError) {
-                            nInstancia.Message("Fallo en la autenticación...Por favor verifica la conexión!");
-                        } else if (error instanceof ParseError) {
-                            nInstancia.Message("Fallo al enlazar la informacion! Por favor intentelo mas tarde!!");
-                        } else if (error instanceof NoConnectionError) {
-                            nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!!");
-                        } else if (error instanceof TimeoutError) {
-                            nInstancia.Message("Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.");
-                        }
-
+                    else{
+                        nInstancia.Exito(false);
+                        nInstancia.Message(Mensajes.get("MSGQUERY1"));
 
                         if(pd != null){
                             if(pd.isShowing()){
                                 pd.dismiss();
                             }
                         }
-                        nInstancia.Exito(false);
-
                     }
-                }){
-                };
 
-                sr.setRetryPolicy(new DefaultRetryPolicy(
-                        DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 10,
-                        DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-                        DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+                }
+
+                else{
+
+                    nInstancia.Exito(false);
+                    nInstancia.Message(Mensajes.get("MSGQUERY1"));
+
+                    if(pd != null){
+                        if(pd.isShowing()){
+                            pd.dismiss();
+                        }
+                    }
+                }
 
 
-                ServicioJSON.getInstance().addToRequestQueue(sr);
+
 
             }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
 
+                nInstancia.Message("Conexión débil o sin acceso a internet!");
+
+                if (error instanceof NetworkError) {
+                    nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!");
+                } else if (error instanceof ServerError) {
+                    nInstancia.Message("El servidor no esta en linea. Por favor intentelo mas tarde!!");
+                } else if (error instanceof AuthFailureError) {
+                    nInstancia.Message("Fallo en la autenticación...Por favor verifica la conexión!");
+                } else if (error instanceof ParseError) {
+                    nInstancia.Message("Fallo al enlazar la informacion! Por favor intentelo mas tarde!!");
+                } else if (error instanceof NoConnectionError) {
+                    nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!!");
+                } else if (error instanceof TimeoutError) {
+                    nInstancia.Message("Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.");
+                }
+
+
+                if(pd != null){
+                    if(pd.isShowing()){
+                        pd.dismiss();
+                    }
+                }
+                nInstancia.Exito(false);
+
+            }
+        }){
         };
-        mThread.start();
+
+        sr.setRetryPolicy(new DefaultRetryPolicy(
+                DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 10,
+                0,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+
+        ServicioJSON.getInstance().addToRequestQueue(sr);
 
 
 
