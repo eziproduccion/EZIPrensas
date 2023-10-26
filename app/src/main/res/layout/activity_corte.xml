@@ -136,7 +136,7 @@
 
 
                     <LinearLayout
-                        android:layout_width="120dp"
+                        android:layout_width="130dp"
                         android:layout_height="80dp"
                         android:orientation="vertical">
 
@@ -560,7 +560,7 @@
                         android:id="@+id/btnGuardar"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-
+                        android:visibility="gone"
                         android:onClick="onClick"
                         android:background="@drawable/select_button"
                         android:textColor="@color/select_button_color"

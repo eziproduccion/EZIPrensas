@@ -853,8 +853,13 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
 
                 if(!nInstancia.Exito()){
 
-                    if(!nInstancia.Message().equals(""))
-                    Entorno.MostrarMensajeCorto(nInstancia.Message(),PlanTrabajo.this);
+                    if(!nInstancia.Message().equals("")) {
+                        Entorno.MostrarMensajeCorto(nInstancia.Message(), PlanTrabajo.this);
+                    }
+
+                    dtPlanTrabajo=null;
+                    crearTabla();
+
                 }
 
                 else

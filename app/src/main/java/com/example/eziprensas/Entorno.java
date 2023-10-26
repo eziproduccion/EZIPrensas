@@ -71,7 +71,7 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
     public static final int  MY_TIMEOUT = 40000; //40 Segundos
     //region Atributos
     private String liga,ligaProduccion,planta,usuario,contraseña,nombreUsuario,message,tagbutton,folioCaptura,directorio2,pantalla,buscarParametro,anexo,nombreArchivo,maquina;
-    private int idMaterial,idUsuario,idEstacionRuta,idPlanProducion,idRegistroTurno,idRegistroProduccion,secuenciaPlan,idPerfil,idPlanta,idSupervisor;
+    private int idMaterial,idUsuario,idEstacionRuta,idPlanProducion,idRegistroTurno,idRegistroProduccion,secuenciaPlan,idPerfil,idPlanta,idSupervisor,idUsuarioAutoriza;
     public static int theme,title,pantallaParo,idParo,idTipoRegistroPendiente,vista;
     private JSONArray dtGenerico,dtSession,dtParametroValue,dtPermisos,dtConfiguracion,dsDatos,dtGafete,dsParos,dsMotivosParo,dtAutoriza;
     private boolean exito;
@@ -283,6 +283,14 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
     public void IdSupervisor(int idSupervisor){
         this.idSupervisor=idSupervisor;
+    }
+
+    public int IdUsuarioAutoriza(){
+        return this.idUsuarioAutoriza;
+    }
+
+    public void IdUsuarioAutoriza(int idUsuarioAutoriza){
+        this.idUsuarioAutoriza=idUsuarioAutoriza;
     }
 
     public int IdUsuario(){

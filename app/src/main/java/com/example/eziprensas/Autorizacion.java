@@ -105,8 +105,10 @@ public class Autorizacion extends Entorno {
 
                     if(obj.getString("Parametro").equals(nInstancia.BuscarParametro()) && obj.getInt("idPlanta")==nInstancia.IdPlanta() &&
                             obj.getString("idProceso").equals(idProceso)
-                    )
-                        perfilEncontrado=obj.getInt("idUsuario");
+                    ) {
+                        perfilEncontrado = obj.getInt("idUsuario");
+                        nInstancia.IdUsuarioAutoriza(perfilEncontrado);
+                    }
 
                 }
 

@@ -1,23 +1,33 @@
 package com.example.eziprensas;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.app.ProgressDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.graphics.Typeface;
 
 import androidx.core.content.FileProvider;
 import androidx.appcompat.app.AppCompatActivity;
+
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
+import android.view.WindowManager;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.Chronometer;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.NumberPicker;
+import android.widget.Spinner;
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
@@ -51,18 +61,20 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
     private Chronometer cronometro;
     private TableLayout tblcortos;
     private TextView lblTitulo,lblEstatus,lblPaso;
+    private Button btnAceptar,btnCancelar;
     private Date fechaInicio,fechaFin;
     private NumberPicker nppiezaTermianda,nppiezascrap;
     private EditText txtNumeroParte,txtCantidad;
     private TableLayout tblParos,tblRechazos;
     private ImageView imgDibujo;
     private String claveMaterial;
+    private Spinner cboMaterial;
     private JSONArray dtRechazos,dtDatosGenerales,dtParosProduccion,dtCantidad;
     private ArrayList<CheckBox> chks;
     private ArrayList<EditText> textos ;
     private LinearLayout layControlesProduccion,layoutTitulo;
     private ProgressDialog progeso;
-    private int cantidad,idMaterial,guardarFin=0;
+    private int cantidad,idMaterial,guardarFin=0,idMaterialPadre;
     private boolean click;
     private enum evento{
 
@@ -72,11 +84,13 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
         confirmarfin,
         regresar,
         setup,
-        consultaPDF
+        consultaPDF,
+        Aceptar,
 
 
     }
     private evento op;
+    public Dialog popConfirmarMaterial;
 
     //endregion
 
@@ -277,23 +291,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                         String Tiempo = obj.getString("tiempo");
                         tr = new TableRow(this);
 
-                    /*
-                    tr.setId(idNesteo[0]);
-                    tr.setTag(currentIndex);
-
-
-
-                tr.setId(i);
-                tr.setTag(NumeroParte);
-                tr.setFocusableInTouchMode(true);
-                tr.setFocusable(true);
-
-                */
                         tr.setBackgroundResource(R.drawable.selector);
-                /*
-                tr.setOnClickListener(this);
-                tr.setOnFocusChangeListener(this);
-                   */
 
                         paro = new TextView(this);
                         paro.setText(Paro);
@@ -314,7 +312,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
 
 
                         tblParos.addView(tr, new TableLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-                        // Add the TableRow to the TableLayout
+
 
                     }
                 }
@@ -742,6 +740,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
             obj.put("piezasScrap", nppiezascrap.getValue());
             obj.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
             obj.put("fin", guardarFin);
+            obj.put("idMaterialPadre",idMaterialPadre);
             param.put(obj);
             Consulta(nInstancia.Liga() + "ConsultaGenerica",  param.toString(),"sptabletGuardarDatosFabricacion", this);
 
@@ -867,48 +866,46 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
 
     private void GuardarProduccionFin(){
 
-        try{
+            try {
 
-            if(nppiezaTermianda.getValue() + nppiezascrap.getValue() <= cantidad) {
+                if (nppiezaTermianda.getValue() + nppiezascrap.getValue() <= cantidad) {
 
-                JSONArray param = new JSONArray();
-                JSONObject obj = new JSONObject();
-                obj.put("idMaterial", nInstancia.IdMaterial());
-                obj.put("idEstacionRuta", nInstancia.IdEstacionRuta());
-                obj.put("idPlanProduccion", nInstancia.IdPlanProducion());
-                obj.put("secuenciaProduccion", nInstancia.SecuenciaPlan());
-                obj.put("piezasok", nppiezaTermianda.getValue());
-                obj.put("piezasScrap", nppiezascrap.getValue());
-                obj.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
-                obj.put("fin",guardarFin);
-                param.put(obj);
-                GuardarProduccionFin(nInstancia.Liga() + "ConsultaGenerica", "sptabletGuardarDatosFabricacion" ,param.toString());
+                    JSONArray param = new JSONArray();
+                    JSONObject obj = new JSONObject();
+                    obj.put("idMaterial", nInstancia.IdMaterial());
+                    obj.put("idEstacionRuta", nInstancia.IdEstacionRuta());
+                    obj.put("idPlanProduccion", nInstancia.IdPlanProducion());
+                    obj.put("secuenciaProduccion", nInstancia.SecuenciaPlan());
+                    obj.put("piezasok", nppiezaTermianda.getValue());
+                    obj.put("piezasScrap", nppiezascrap.getValue());
+                    obj.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
+                    obj.put("fin", guardarFin);
+                    obj.put("idMaterialPadre",idMaterialPadre);
+                    param.put(obj);
+                    GuardarProduccionFin(nInstancia.Liga() + "ConsultaGenerica", "sptabletGuardarDatosFabricacion", param.toString());
 
-            }
+                } else {
 
-            else {
-               // Entorno.MostrarMensajeCorto(Entorno.Mensajes.get("MSGQUERY11"), this);
-                nInstancia.Message(Entorno.Mensajes.get("MSGQUERY11"));
-                nInstancia.Exito(false);
+                    nInstancia.Message(Entorno.Mensajes.get("MSGQUERY11"));
+                    nInstancia.Exito(false);
 
-                if(pd != null){
-                    if(pd.isShowing()){
+                    if (pd != null) {
+                        if (pd.isShowing()) {
+                            pd.dismiss();
+                        }
+                    }
+                }
+            } catch (JSONException ex) {
+
+                if (pd != null) {
+                    if (pd.isShowing()) {
                         pd.dismiss();
                     }
                 }
+                nInstancia.Message(ex.getMessage());
+                nInstancia.Exito(false);
             }
-        }
 
-        catch (JSONException ex){
-
-            if(pd != null){
-                if(pd.isShowing()){
-                    pd.dismiss();
-                }
-            }
-            nInstancia.Message(ex.getMessage());
-            nInstancia.Exito(false);
-        }
     }
 
     private void GuardaRegistroFin(){
@@ -923,26 +920,160 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
 
         pd.show();
 
-
-        mThread = new Thread() {
-            @Override
-            public void run() {
+        op = evento.fin;
+        GuardarProduccionFin();
 
 
-
-                    op = evento.fin;
-
-                    GuardarProduccionFin();
-
-            }
-        };
-
-        mThread.start();
 
 
 
 
     }
+
+    private void ValidaGenerarEtiqueta(){
+
+        try {
+
+            JSONArray param = new JSONArray();
+            JSONObject obj = new JSONObject();
+            obj.put("idMaterial", nInstancia.IdMaterial());
+            obj.put("idEstacionRuta", nInstancia.IdEstacionRuta());
+            obj.put("idUsuario",nInstancia.IdUsuario());
+            param.put(obj);
+            JsonArrayRequest sr = new JsonArrayRequest(nInstancia.Liga() + "ConsultaGenerica" + "?storeProcedure=Produccion.spGetMaterialPadrePrensas"  + "&dato=" + param.toString(), new Response.Listener<JSONArray>() {
+                @Override
+                public void onResponse(JSONArray response) {
+
+                    try{
+
+                        if(response.getJSONObject(0).getInt("padre")==1){
+                            CargarCombo(response);
+                        }
+                        else{
+                             idMaterialPadre=0;
+                             GuardarProduccion();
+                        }
+
+                    }catch (JSONException ex){
+
+                        Entorno.MostrarMensajeCorto("Numero de parte sin demanda. Favor de comunicarse con el departamento de ingenieria",Corte.this);
+
+                    }
+
+
+
+                }
+            }, new Response.ErrorListener() {
+                @Override
+                public void onErrorResponse(VolleyError error) {
+
+
+                    String message = "Conexión débil o sin acceso a internet!";
+
+                    if (error instanceof NetworkError) {
+                        message = "No puede conectarse a internet...Por favor verifica la conexión!";
+                    } else if (error instanceof ServerError) {
+                        message = "El servidor no esta en linea. Por favor intentelo mas tarde!!";
+                    } else if (error instanceof AuthFailureError) {
+                        message = "Fallo en la autenticación...Por favor verifica la conexión!";
+                    } else if (error instanceof ParseError) {
+                        message = "Fallo al enlazar la informacion! Por favor intentelo mas tarde!!";
+                    } else if (error instanceof NoConnectionError) {
+                        message = "No puede conectarse a internet...Por favor verifica la conexión!!";
+                    } else if (error instanceof TimeoutError) {
+                        message = "Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.";
+                    }
+
+
+                    Entorno.MostrarMensajeCorto(message,Corte.this);
+                }
+            }) {
+            };
+
+            sr.setRetryPolicy(new DefaultRetryPolicy(
+                    DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 10,
+                    0,
+                    DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+
+            ServicioJSON.getInstance().addToRequestQueue(sr);
+
+
+        } catch (JSONException e) {
+            throw new RuntimeException(e);
+        }
+
+
+    }
+
+    private void CargarCombo(JSONArray dt){
+
+        ArrayList<listCombo> list = new ArrayList<>();
+        String nombre,id;
+        try {
+
+        for (int i = 0; i < dt.length(); i++) {
+
+            id=dt.getJSONObject(i).getString("idMaterial");
+            nombre=dt.getJSONObject(i).getString("nombre");
+            list.add(new listCombo(nombre,id));
+
+        }
+
+        idMaterialPadre=dt.getJSONObject(0).getInt("idMaterial");
+
+        }
+        catch (JSONException e) {
+          e.printStackTrace();
+        }
+
+
+        ArrayAdapter<listCombo> adapter =
+                new ArrayAdapter<listCombo>(getApplicationContext(),  android.R.layout.simple_spinner_dropdown_item, list);
+        adapter.setDropDownViewResource( android.R.layout.simple_spinner_dropdown_item);
+        showpopMaterial(adapter);
+
+    }
+
+    public void showpopMaterial(ArrayAdapter<listCombo> adapter){
+
+        popConfirmarMaterial= new Dialog(this);
+        popConfirmarMaterial.setContentView(R.layout.popmaterial);
+        popConfirmarMaterial.setCanceledOnTouchOutside(false);
+        popConfirmarMaterial.setCancelable(false);
+        popConfirmarMaterial.setOnDismissListener(this);
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams();
+        btnAceptar=popConfirmarMaterial.findViewById(R.id.btnAceptar);
+        btnAceptar.setOnClickListener(this);
+        btnCancelar=popConfirmarMaterial.findViewById(R.id.btnCancelar);
+        btnCancelar.setOnClickListener(this);
+        cboMaterial=popConfirmarMaterial.findViewById(R.id.cboMaterialHijo);
+        lp.copyFrom(popConfirmarMaterial.getWindow().getAttributes());
+        lp.width = WindowManager.LayoutParams.WRAP_CONTENT;
+        lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
+        popConfirmarMaterial.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        popConfirmarMaterial.show();
+        popConfirmarMaterial.getWindow().setAttributes(lp);
+        cboMaterial.setAdapter(adapter);
+        cboMaterial.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> adapterView, View view, int position, long l) {
+               listCombo item =  (listCombo)adapterView.getItemAtPosition(position);
+               idMaterialPadre= Integer.parseInt(item.getId());
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> adapterView) {
+
+            }
+        });
+
+
+
+
+
+    }
+
 
     //endregion
 
@@ -964,9 +1095,15 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
     public void onClick(View view) {
 
         if(findViewById(R.id.btnGuardar)==view){
-
             guardarFin=0;
-            GuardarProduccion();
+
+            if(nInstancia.IdPlanta()==1){
+                ValidaGenerarEtiqueta();
+            }
+            else {
+                GuardarProduccion();
+            }
+
         }
 
         else if(view==findViewById(R.id.btnParo)){
@@ -977,19 +1114,24 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
             startActivityForResult(pop,2);
 
         }
+
         else if(view==findViewById(R.id.btnFinCorte)){
 
             guardarFin=1;
             op=evento.confirmarfin;
-            showpop("Estas seguro que deseas finalizar el registro de producción, ¿Desea continuar?");
 
+            if(nInstancia.IdPlanta()==1){
+                ValidaGenerarEtiqueta();
+            }
+            else {
+                showpop("Estas seguro que deseas finalizar el registro de producción, ¿Desea continuar?");
+            }
         }
 
         else  if(view==btnSi){
             nInstancia.Exito(true);
             popConfirmacionOperacion.dismiss();
         }
-
 
         else if (view==btnNo){
             nInstancia.Exito(false);
@@ -1015,18 +1157,16 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
             startActivity(pop);
         }
 
-        /*
-        else if(view==findViewById(R.id.btn3d)){
-            op=evento.consultaPDF;
-            GetPDF(nInstancia.IdMaterial(),7,this,"sptabletConsultaTipoPDF");
+        else if(view==btnAceptar){
+            op=evento.Aceptar;
+            popConfirmarMaterial.dismiss();
+
         }
 
-        else if(view==findViewById(R.id.lblMensajeSimilar)){
-            op=evento.consultaPDF;
-            GetPDF(nInstancia.IdMaterial(),9,this,"sptabletConsultaTipoPDF");
-        }
+        else if (view==btnCancelar) {
+            op=null;
 
-         */
+        }
 
 
     }
@@ -1034,8 +1174,6 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
     @Override
     public void onChronometerTick(Chronometer chronometer) {
         try {
-
-
 
 
             String StringFecha= nInstancia.RowEstatusProduccion().getString("FechaFin");
@@ -1124,7 +1262,6 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                 }
             }
 
-
             else if(op==evento.regresar){
 
                 if(nInstancia.Exito()) {
@@ -1203,9 +1340,6 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                     Entorno.MostrarMensajeCorto(nInstancia.Message(),this);
             }
 
-
-
-
             else  if(op == evento.consultaPDF){
 
                 if(!nInstancia.Exito()){
@@ -1214,6 +1348,11 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                 }
 
 
+            }
+
+            else if(op==evento.Aceptar){
+                guardarFin=1;
+                GuardaRegistroFin();
             }
 
         }

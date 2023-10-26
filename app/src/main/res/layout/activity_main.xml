@@ -38,7 +38,7 @@
             <ImageView
                 android:layout_width="200dp"
                 android:layout_height="150dp"
-                app:srcCompat="@drawable/icon_letras"
+                app:srcCompat="@drawable/icono_letras"
                 />
         </LinearLayout>
 

@@ -846,6 +846,7 @@ public class Setup extends Entorno implements Chronometer.OnChronometerTickListe
                     propiedad.put("idPlanProduccion", nInstancia.IdPlanProducion());
                     propiedad.put("SecuenciaProduccion", nInstancia.SecuenciaPlan());
                     propiedad.put("idUsuario", nInstancia.IdUsuario());
+                    propiedad.put("idUsuarioAutoriza", nInstancia.IdUsuarioAutoriza());
                     propiedad.put("idMaterial",nInstancia.IdMaterial());
                     propiedad.put("idEstacionRuta",nInstancia.IdEstacionRuta());
                     propiedad.put("idTipoCheck", 1);
@@ -873,6 +874,7 @@ public class Setup extends Entorno implements Chronometer.OnChronometerTickListe
                     propiedad.put("idPlanProduccion", nInstancia.IdPlanProducion());
                     propiedad.put("SecuenciaProduccion", nInstancia.SecuenciaPlan());
                     propiedad.put("idUsuario", nInstancia.IdUsuario());
+                    propiedad.put("idUsuarioAutoriza", nInstancia.IdUsuarioAutoriza());
                     propiedad.put("idMaterial",nInstancia.IdMaterial());
                     propiedad.put("idEstacionRuta",nInstancia.IdEstacionRuta());
                     propiedad.put("idTipoCheck", 2);
@@ -892,6 +894,7 @@ public class Setup extends Entorno implements Chronometer.OnChronometerTickListe
                 propiedad.put("idPlanProduccion", nInstancia.IdPlanProducion());
                 propiedad.put("SecuenciaProduccion", nInstancia.SecuenciaPlan());
                 propiedad.put("idUsuario", nInstancia.IdUsuario());
+                propiedad.put("idUsuarioAutoriza", nInstancia.IdUsuarioAutoriza());
                 propiedad.put("idMaterial",nInstancia.IdMaterial());
                 propiedad.put("idEstacionRuta",nInstancia.IdEstacionRuta());
                 propiedad.put("pantalla", OpcionPantalla.SUP.toString());
