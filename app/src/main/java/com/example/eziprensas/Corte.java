@@ -138,9 +138,6 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
 
         progeso.show();
 
-        mThread = new Thread() {
-            @Override
-            public void run() {
 
                 try{
 
@@ -164,10 +161,6 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                     }
                 }
 
-            }
-
-        };
-        mThread.start();
 
     }
 
@@ -475,8 +468,8 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
         };
 
         sr.setRetryPolicy(new DefaultRetryPolicy(
-                DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 10,
-                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 15,
+                0,
                 DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
 
 
@@ -758,14 +751,9 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
 
     private void GuardarProduccionFin(final String url, final String storeProcedure, final String datos){
 
-        mThread = new Thread() {
-            @Override
-            public void run() {
-
                 JsonArrayRequest sr = new JsonArrayRequest(url + "?storeProcedure=" + storeProcedure + "&dato=" + datos, new Response.Listener<JSONArray>() {
                     @Override
                     public void onResponse(JSONArray response) {
-
 
                         try{
 
@@ -854,14 +842,6 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                 ServicioJSON.getInstance().addToRequestQueue(sr);
 
 
-            }
-
-        };
-        mThread.start();
-
-
-
-
     }
 
     private void GuardarProduccionFin(){
@@ -922,11 +902,6 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
 
         op = evento.fin;
         GuardarProduccionFin();
-
-
-
-
-
 
     }
 
@@ -1165,7 +1140,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
 
         else if (view==btnCancelar) {
             op=null;
-
+            popConfirmarMaterial.dismiss();
         }
 
 

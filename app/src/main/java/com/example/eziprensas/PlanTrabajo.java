@@ -117,7 +117,6 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
 
     //region Metodos y funciones
 
-
     public void showpopConfirmacion(String mensaje){
 
         popConfirmacionOperacion = new Dialog(this);
@@ -143,7 +142,6 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
         popConfirmacionOperacion.getWindow().setAttributes(lp);
 
     }
-
 
     public void showpop(String mensaje){
 
@@ -335,7 +333,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
             if(nInstancia.Pantalla()!=null){
 
                 if(nInstancia.Pantalla().equals(OpcionPantalla.PRC.toString())) {
-                    findViewById(R.id.btnNuevaLinea).setVisibility(View.VISIBLE);
+                    //findViewById(R.id.btnNuevaLinea).setVisibility(View.VISIBLE);
                     findViewById(R.id.btnEliminar).setVisibility(View.VISIBLE);
                 }
 
@@ -416,12 +414,14 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
                         nInstancia.Exito(true);
 
                     }else{
+                        dtPlanTrabajo=null;
                         nInstancia.Exito(false);
                         nInstancia.Message(Mensajes.get("MSGQUERY1"));
                     }
 
-                }else{
-
+                }
+                else{
+                    dtPlanTrabajo=null;
                     nInstancia.Exito(false);
                     nInstancia.Message(Mensajes.get("MSGQUERY1"));
                 }
@@ -642,12 +642,6 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
 
             pd.show();
 
-
-            mThread = new Thread() {
-                @Override
-                public void run() {
-
-
                     try {
 
 
@@ -678,10 +672,6 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
                         nInstancia.Exito(false);
 
                     }
-                }
-            };
-
-           mThread.start();
 
     }
 

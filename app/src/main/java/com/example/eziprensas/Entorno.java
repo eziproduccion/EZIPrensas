@@ -1170,11 +1170,6 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
         pd.show();
 
-
-        mThread = new Thread() {
-            @Override
-            public void run() {
-
                 JsonArrayRequest sr = new JsonArrayRequest(url + "?dato="+param+"&storeProcedure="+storeProcedure, new Response.Listener<JSONArray>() {
                     @Override
                     public void onResponse(JSONArray response) {
@@ -1245,13 +1240,6 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
 
                 ServicioJSON.getInstance().addToRequestQueue(sr);
-
-            }
-
-        };
-        mThread.start();
-
-
 
     }
 
