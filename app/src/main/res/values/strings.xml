@@ -1,7 +1,7 @@
 <resources>
 
-    <string name="app_name">Producción EZI 2.0.0</string>
-    <string name="app_namePruebas">EPS Pruebas 2.0.0</string>
+    <string name="app_name">Producción EZI 2.0.1</string>
+    <string name="app_namePruebas">Producción Pruebas 2.0.1</string>
     <string name="app_nameLocal">EPS local</string>
     <string name="Usuario">Usuario</string>
     <string name="contraseña">Contraseña</string>
@@ -16,5 +16,18 @@
     <string name="pcalidad">INSPECCION DE CALIDAD</string>
     <string name="verDibujo">VER DIBUJO</string>
     <string name="NuevaLinea">Plan de trabajo</string>
+
+
+    <string name="img">this is an image</string>
+    <string name="crop_image_menu_crop">Cortar</string>
+    <string name="EPS">Powered by EZI PRODUCTION SYSTEM</string>
+    <string name="e_qr">Código QR no valido</string>
+    <string name="title_cambiar_version">"Existe una nueva versión espera un momento mientras se descarga..."</string>
+    <string name="tu_version">Tu versión: </string>
+    <string name="download">descargando.. </string>
+    <string name="version_actual">Versión actual: </string>
+    <string name="sin_informacion">Sin información..</string>
+    <string name="sin_checklist">Puedes liberar, no hay elementos por inspeccionar</string>
+    <string name="reintentar">Reintentar descarga</string>
 
 </resources>

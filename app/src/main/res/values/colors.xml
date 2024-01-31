@@ -3,20 +3,35 @@
     <color name="colorPrimary">#FF5B35</color>
     <color name="colorPrimaryDark">#FF5B35</color>
     <color name="colorAccent">#D81B60</color>
-
+    <color name="cabeceraTabla">#ff8000</color>
     <color name="colorblanco">#FFFFFF</color>
-    <color name="colorpressed">#4FC3F7</color>
+    <color name="colorpressed">#808080</color>
     <color name="colordefault">#0277BD</color>
     <color name="coloText">#086A87</color>
     <color name="coloNegro">#000000</color>
     <color name="colorBarraConfirmacion">#e9edf6</color>
     <color name="fondoconfirmacion">#f8f8ff</color>
-    <color name="white">#a04a9ac2</color>
-    <color name="focuse">#d208779f</color>
-    <color name="fondoBotonPressed">#61cdff</color>
+    <color name="white">#fff5e6</color>
+    <color name="focuse">	#ffb84d</color>
+    <color name="fondoBotonPressed">#ff8000</color>
     <color name="fondoButtonNormal">#a6a8a6</color>
     <color name="green">#d1479147</color>
     <color name="rojo">#FF0000</color>
     <color name="amarillo">#FFFF00</color>
+
+    <color name="colorText">#292929</color>
+
+    <color name="colorBaseNotify">#80D5D4D4</color>
+    <color name="colorPrimary1">#606060</color>
+    <color name="colorwhite">#FFFFFF</color>
+    <color name="colorAccent1">#FF5B35</color>
+    <color name="colorAccent2">#FF5B35</color>
+    <color name="colorRed">#E80000</color>
+    <color name="colorGreen">#8BC34A</color>
+    <color name="colorNaranja">#FF5722</color>
+    <color name="colorAzul">#001BB5</color>
+    <color name="colorAmarillo">#FFEA00</color>
+    <color name="colorGris">#D9D8D6</color>
+    <color name="colorCielo">#1903A9F4</color>
 
 </resources>

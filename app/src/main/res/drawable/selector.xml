@@ -3,7 +3,7 @@
 
         <item android:drawable="@color/focuse" android:state_focused="true"/>
 
-        <item android:drawable="@color/white"/>//default
+        <item android:drawable="@color/white"/>
 
 
     </selector>

@@ -119,7 +119,7 @@ public class configurarserver extends Entorno implements AdapterView.OnItemSelec
             findViewById(R.id.laytextosConfiguracion).setVisibility(View.GONE);
             findViewById(R.id.btnGuardar).setVisibility(View.GONE);
             protocolo="http";
-            ip="172.17.201.2:83";
+            ip="192.168.14.2:8085";
             directorio="ezi";
             servicioWeb="Rastreabilidad.asmx";
         }

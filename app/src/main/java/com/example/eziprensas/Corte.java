@@ -127,6 +127,8 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
         tblParos=findViewById(R.id.tSetupParos);
         imgDibujo=findViewById(R.id.ImgDibujo);
 
+        if(nInstancia.IdPlanta()==2)
+            findViewById(R.id.btnGuardar).setVisibility(View.VISIBLE);
 
         CargarDatos();
 

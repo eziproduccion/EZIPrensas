@@ -4,8 +4,6 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
-import android.app.ProgressDialog;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Color;
@@ -15,42 +13,40 @@ import android.text.InputFilter;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.NumberPicker;
-import android.widget.Space;
-import android.widget.Spinner;
-import android.widget.TextView;
 import android.widget.Toast;
 
 
-import com.android.volley.AuthFailureError;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+
 import com.android.volley.DefaultRetryPolicy;
-import com.android.volley.NetworkError;
-import com.android.volley.NoConnectionError;
-import com.android.volley.ParseError;
 import com.android.volley.Response;
-import com.android.volley.ServerError;
-import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
+import com.example.eziprensas.controller.AutoUpDate;
+import com.example.eziprensas.service.MainService;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.util.ArrayList;
 
 public class MainActivity extends Entorno implements View.OnClickListener {
 
     //region Atributos
 
-    private int idUsuario,idEstacionRuta,idSupervisor=0;
+    private int idUsuario,idEstacionRuta,idSupervisor=0,tipo;
     boolean click=false;
     private JSONArray aux= new JSONArray(),dtEstacionRuta;
 
@@ -60,6 +56,11 @@ public class MainActivity extends Entorno implements View.OnClickListener {
     private TextInputEditText txtSupervisor,txtEstacion,txtUsuario,txtPassword;
     private TextInputLayout lblSupervisor,layEstacion,layUsuario,layPassword;
     private LinearLayout laySupervisor;
+
+    FirebaseDatabase database;
+    DatabaseReference myRef;
+
+    private MainService service;
 
     private enum evento{
           iniciarSession,
@@ -81,6 +82,8 @@ public class MainActivity extends Entorno implements View.OnClickListener {
         setTheme(theme);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+
         popConfirmacionOperacion = new Dialog(this);
         txtpassword = findViewById(R.id.txtContraseña);
         txtUsuario = findViewById(R.id.txtUsuario);
@@ -93,8 +96,6 @@ public class MainActivity extends Entorno implements View.OnClickListener {
         txtEstacion.setOnClickListener(this);
 
 
-       // cboEstacionRuta=findViewById(R.id.cboEstacionRuta);
-       // cboEstacionRuta.setOnItemSelectedListener(this);
         InicializarDatos();
 
     }
@@ -322,14 +323,22 @@ public class MainActivity extends Entorno implements View.OnClickListener {
 
     public void InicializarDatos(){
 
+        checkUpdates();
+
       try {
           if (nInstancia.DtConfiguracion() != null) {
 
               if (nInstancia.DtConfiguracion().getJSONObject(0).getInt("idEstacionRuta") == 0) {
                   findViewById(R.id.layEstacionTrabajo).setVisibility(View.GONE);
+                  tipo=2;
+              }
+
+              else {
+                  tipo = 1;
               }
           }
           else{
+              tipo=2;
               findViewById(R.id.layEstacionTrabajo).setVisibility(View.GONE);
           }
       }catch (JSONException ex){}
@@ -353,6 +362,8 @@ public class MainActivity extends Entorno implements View.OnClickListener {
 
                    if(findViewById(R.id.layEstacionTrabajo).getVisibility()==View.VISIBLE) {
 
+                       tipo=1;
+
                        if(idEstacionRuta == 0){
                            Entorno.MostrarMensajeCorto("Debe seleccionar una estación de trabajo para continuar",MainActivity.this);
                            return;
@@ -366,16 +377,21 @@ public class MainActivity extends Entorno implements View.OnClickListener {
 
                    if (click == false) {
 
+                       tipo=2;
+
                        click = true;
                        aux = new JSONArray();
                        JSONObject obj = new JSONObject();
                        obj.put("usuario", txtUsuario.getText().toString());
                        obj.put("pass", txtpassword.getText().toString());
-                       obj.put("version", getString(R.string.app_version));
+                       obj.put("idProceso",nInstancia.DtConfiguracion().getJSONObject(0).getInt("idProceso"));
+                       obj.put("idPlanta",nInstancia.DtConfiguracion().getJSONObject(0).getInt("idPlanta"));
+                       obj.put("tipo", tipo);
+
                        aux.put(obj);
                        op = evento.iniciarSession;
 
-                       Iniciar(this, Entorno.getInstance().Liga() + "ConsultaGenerica", aux.toString(), "sptabletConsultaUsuarios");
+                       Iniciar(this, Entorno.getInstance().Liga() + "ConsultaGenerica", aux.toString(), "Produccion.spValidarUsuarioProduccion");
 
                    }
                }
@@ -405,6 +421,7 @@ public class MainActivity extends Entorno implements View.OnClickListener {
                 if(click==false) {
                     click = true;
                     Intent i = new Intent(this, Autorizacion.class);
+                    i.putExtra("tipo", tipo);
                     i.putExtra("mostrarPantalla", false);
                     startActivityForResult(i, 2);
                 }
@@ -447,7 +464,7 @@ public class MainActivity extends Entorno implements View.OnClickListener {
                     JSONObject obj = new JSONObject();
                     obj.put("usuario", ((EditText)popConfirmacionOperacion.findViewById(R.id.txtUsuario)).getText().toString() );
                     obj.put("pass", ((EditText)popConfirmacionOperacion.findViewById(R.id.txtContraseña)).getText().toString());
-                    obj.put("version", getString(R.string.app_version));
+
                     aux.put(obj);
 
                     ConsultaPerfil(nInstancia.Liga() + "ConsultaGenerica", aux.toString(),"sptabletConsultaPerfilUsuario",MainActivity.this);
@@ -596,6 +613,45 @@ public class MainActivity extends Entorno implements View.OnClickListener {
             Toast.makeText(this,"Mostrar Erros",Toast.LENGTH_LONG).show();
             Log.e("ERROR","tryCatch show Dialog Catalogos");
         }
+    }
+
+    private void checkUpdates(){
+        database = FirebaseDatabase.getInstance("https://ezimetales.firebaseio.com/");
+        myRef = database.getReference("Produccion");
+        myRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public boolean equals(@Nullable Object obj) {
+                //Toast.makeText(getApplicationContext()," ¡FIREBASE! -> VERSION CHANGE", Toast.LENGTH_LONG).show();
+                return super.equals(obj);
+            }
+
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                try {
+                    if(snapshot.exists()){
+
+                        String  version = snapshot.child("appVer").getValue().toString();
+                        String url =  snapshot.child("app").getValue().toString();
+
+                        if(!version.equals(BuildConfig.VERSION_NAME)){
+                            Intent intent = new Intent(MainActivity.this, AutoUpDate.class);
+                            intent.putExtra("vActual",version);
+                            intent.putExtra("url",url);
+                            startActivity(intent);
+                        }
+
+                    }
+                }catch (Exception e){
+                    Toast.makeText(getApplicationContext()," ¡FIREBASE! "+e.getMessage(), Toast.LENGTH_LONG).show();
+                }
+
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Toast.makeText(getApplicationContext(),"ERROR \n¡URGENTE! Comunica al Dpto. de Datos \n- FIREBASE -", Toast.LENGTH_LONG).show();
+            }
+        });
+
     }
 
     //endregion

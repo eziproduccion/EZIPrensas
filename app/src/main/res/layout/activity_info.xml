@@ -238,7 +238,7 @@
                  <TableRow
                      android:layout_width="match_parent"
                      android:layout_height="wrap_content"
-                     android:background="#6A8091">
+                     android:background="@color/cabeceraTabla">
 
 
                      <TextView
@@ -300,8 +300,7 @@
 
                  <TableRow
                      android:layout_width="match_parent"
-
-                     android:background="#6A8091"
+                     android:background="@color/cabeceraTabla"
                      android:layout_height="wrap_content"
                      android:layout_margin="1dp">
 
@@ -358,8 +357,7 @@
 
                  <TableRow
                      android:layout_width="match_parent"
-
-                     android:background="#6A8091"
+                     android:background="@color/cabeceraTabla"
                      android:layout_height="wrap_content"
                      android:layout_margin="1dp">
 
@@ -417,8 +415,7 @@
 
                  <TableRow
                      android:layout_width="match_parent"
-
-                     android:background="#6A8091"
+                     android:background="@color/cabeceraTabla"
                      android:layout_height="wrap_content"
                      android:layout_margin="1dp">
 
@@ -474,8 +471,7 @@
 
                  <TableRow
                      android:layout_width="match_parent"
-
-                     android:background="#6A8091"
+                     android:background="@color/cabeceraTabla"
                      android:layout_height="wrap_content"
                      android:layout_margin="1dp">
 
@@ -538,7 +534,7 @@
 
                  <TableRow
                      android:layout_width="match_parent"
-                     android:background="#6A8091"
+                     android:background="@color/cabeceraTabla"
                      android:layout_height="wrap_content"
                      android:gravity="center"
                      android:layout_margin="1dp">
@@ -668,7 +664,8 @@
                      <TableRow
                          android:layout_width="match_parent"
                          android:layout_height="wrap_content"
-                         android:background="#6A8091">
+                         android:background="@color/cabeceraTabla">
+
 
 
                          <TextView

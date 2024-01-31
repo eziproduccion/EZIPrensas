@@ -1,25 +1,43 @@
 apply plugin: 'com.android.application'
-
+apply plugin: 'com.google.gms.google-services'
 android {
     compileSdkVersion 33
     def keystorePropertiesFile = rootProject.file("keystore.properties")
     def keystoreProperties = new Properties()
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+
     defaultConfig {
         applicationId "com.example.eziprensas"
         minSdkVersion 19
+        multiDexEnabled true
         //noinspection ExpiredTargetSdkVersion
-        targetSdkVersion 30
+        targetSdkVersion 33
         versionCode 1
-        versionName "2.0.0"
+        versionName "2.0.1"
+
+        buildConfigField "String", "ACCESS_TOKEN", keystoreProperties["ACCESS_TOKEN"]
         buildConfigField "String", "ACCESS_ISOMETRICO", keystoreProperties["ACCESS_ISOMETRICO"]
-        buildConfigField "String", "ACCESS_CUSTOMERS_DOWNLOAD",keystoreProperties["ACCESS_CUSTOMERS_DOWNLOAD"]
-        buildConfigField "String", "ACCESS_TOKEN",keystoreProperties["ACCESS_TOKEN"]
-        buildConfigField "String", "ACCESS_AUTHENTICATE",keystoreProperties["ACCESS_AUTHENTICATE"]
+
+        buildConfigField "String", "ACCESS_PING", keystoreProperties["ACCESS_PING"]
+        buildConfigField "String", "ACCESS_AUTHENTICATE", keystoreProperties["ACCESS_AUTHENTICATE"]
+        buildConfigField "String", "ACCESS_CUSTOMERS", keystoreProperties["ACCESS_CUSTOMERS"]
+        buildConfigField "String", "ACCESS_CUSTOMERS_DOWNLOAD", keystoreProperties["ACCESS_CUSTOMERS_DOWNLOAD"]
+
+        buildConfigField "String", "ACCESS_PING_172", keystoreProperties["ACCESS_PING_172"]
+        buildConfigField "String", "ACCESS_AUTHENTICATE_172", keystoreProperties["ACCESS_AUTHENTICATE_172"]
+        buildConfigField "String", "ACCESS_CUSTOMERS_172", keystoreProperties["ACCESS_CUSTOMERS_172"]
+        buildConfigField "String", "ACCESS_CUSTOMERS_XML_172", keystoreProperties["ACCESS_CUSTOMERS_XML_172"]
+        buildConfigField "String", "ACCESS_CUSTOMERS_DOWNLOAD_172", keystoreProperties["ACCESS_CUSTOMERS_DOWNLOAD_172"]
+
+
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         vectorDrawables.useSupportLibrary = true
-
 
     }
     buildTypes {
@@ -43,6 +61,10 @@ dependencies {
     testImplementation 'junit:junit:4.13'
     androidTestImplementation 'androidx.test.ext:junit:1.1.3'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.4.0'
+
+    implementation 'com.google.firebase:firebase-storage:20.1.0'
+    implementation 'com.google.firebase:firebase-database:20.1.0'
+    implementation 'com.google.firebase:firebase-messaging:23.1.2'
 
 
 }

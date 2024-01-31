@@ -100,7 +100,7 @@
 
                 <LinearLayout
                     android:layout_width="120dp"
-                    android:layout_height="80dp"
+                    android:layout_height="wrap_content"
                     android:orientation="vertical">
 
                     <TextView
@@ -115,7 +115,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginLeft="10dp"
-                        android:textSize="30sp" />
+                        android:textSize="25sp" />
 
                 </LinearLayout>
 

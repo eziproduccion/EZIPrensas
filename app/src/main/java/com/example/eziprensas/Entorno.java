@@ -560,17 +560,8 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
         pd.show();
 
+         Session(context,metodo,param,storeProcedure);
 
-        mThread = new Thread() {
-            @Override
-            public void run() {
-
-                Session(context,metodo,param,storeProcedure);
-
-            }
-
-        };
-        mThread.start();
     }
 
     public void Session( Context context,String url,String param,String storeProcedure){
@@ -590,12 +581,10 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
                           obj = response.getJSONObject(0);
                           nInstancia.IdUsuario(obj.getInt("idUsuario"));
                           nInstancia.IdPlanta(obj.getInt("idPlanta"));
-
                           JSONArray param= new JSONArray();
                           JSONObject dato= new JSONObject();
                           dato.put("parametro",5033);
                           param.put(dato);
-
                           ConsultaParametros(nInstancia.Liga()+"ConsultaGenerica", param.toString());
                       }
 
@@ -1178,9 +1167,12 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
                             if(response.length() > 0) {
 
+
                                 nInstancia.DsDatos(response);
                                 nInstancia.Exito(true);
-                            }else{
+
+                            }
+                            else{
                                 nInstancia.Exito(false);
                                 nInstancia.Message(Mensajes.get("MSGQUERY1"));
                                 nInstancia.DsDatos(null);

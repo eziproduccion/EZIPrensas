@@ -189,7 +189,8 @@
                                 android:id="@+id/datosCabecera"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:background="#6A8091">
+                                android:background="@color/cabeceraTabla"
+                                >
 
                                 <TextView
                                     android:id="@+id/ColumnaSec"

@@ -1,6 +1,7 @@
 package com.example.eziprensas;
 
 import android.app.ProgressDialog;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
@@ -10,6 +11,17 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 
 import android.app.Activity;
+
+import com.android.volley.AuthFailureError;
+import com.android.volley.DefaultRetryPolicy;
+import com.android.volley.NetworkError;
+import com.android.volley.NoConnectionError;
+import com.android.volley.ParseError;
+import com.android.volley.Response;
+import com.android.volley.ServerError;
+import com.android.volley.TimeoutError;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonArrayRequest;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -22,6 +34,7 @@ public class Autorizacion extends Entorno {
     private String barcode,idProceso;
     private ProgressDialog pd;
     private Thread mThread;
+    private int tipo,idPlanta,idProcesoConfig;
     private boolean cargarCamara,mostrarPantalla;
     private LinearLayout layBotones;
 
@@ -50,6 +63,8 @@ public class Autorizacion extends Entorno {
 
                 nInstancia.DtConfiguracion(new JSONArray(archivo));
                 obj = nInstancia.DtConfiguracion().getJSONObject(0);
+                idPlanta=obj.getInt("idPlanta");
+                idProcesoConfig=obj.getInt("idProceso");
 
 
                 if(obj.getBoolean("PermitirScanner")){
@@ -179,10 +194,13 @@ public class Autorizacion extends Entorno {
                 JSONObject obj = new JSONObject();
                 obj.put("idUsuario", args[1]);
                 obj.put("clave", args[2]);
-                obj.put("version",getString(R.string.app_version));
+                obj.put("idProceso",idProcesoConfig);
+                obj.put("idPlanta",idPlanta);
+                obj.put("tipo",tipo);
+
                 param.put(obj);
 
-                Consulta(nInstancia.Liga() + "ConsultaGenerica", param.toString(), "sptabletConsultaUsuarioGafete",Autorizacion.this);
+                ConsultaUsuario(nInstancia.Liga() + "ConsultaGenerica", param.toString(), "Produccion.spValidarUsuarioProduccion",Autorizacion.this);
 
             } catch (JSONException e)
             {
@@ -262,6 +280,96 @@ public class Autorizacion extends Entorno {
 
     }
 
+    public void ConsultaUsuario(final String url,final String param,final String storeProcedure,final Context context){
+
+
+        pd = new ProgressDialog(context);
+        pd.setMessage("Cargando ...");
+        pd.setTitle("Consultando información");
+        pd.setOnDismissListener(this);
+        pd.setCancelable(false);
+
+        pd.show();
+
+        JsonArrayRequest sr = new JsonArrayRequest(url + "?dato="+param+"&storeProcedure="+storeProcedure, new Response.Listener<JSONArray>() {
+            @Override
+            public void onResponse(JSONArray response) {
+
+                if(response !=null) {
+
+                    try {
+                        if(response.getJSONObject(0).getInt("exito")==1) {
+
+                            nInstancia.DsDatos(response);
+                            nInstancia.Exito(true);
+
+                        }
+                        else{
+                            nInstancia.Exito(false);
+                            nInstancia.Message(response.getJSONObject(0).getString("mensaje"));
+                            nInstancia.DsDatos(null);
+                        }
+                    } catch (JSONException e) {
+                        throw new RuntimeException(e);
+                    }
+
+                }else{
+
+                    nInstancia.Exito(false);
+                    nInstancia.DsDatos(null);
+                    nInstancia.Message(Mensajes.get("MSGQUERY1"));
+                }
+
+                if(pd != null){
+                    if(pd.isShowing()){
+                        pd.dismiss();
+                    }
+                }
+
+
+            }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+
+                nInstancia.Message("Conexión débil o sin acceso a internet!");
+                nInstancia.DsDatos(null);
+                if (error instanceof NetworkError) {
+                    nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!");
+                } else if (error instanceof ServerError) {
+                    nInstancia.Message("El servidor no esta en linea. Por favor intentelo mas tarde!!");
+                } else if (error instanceof AuthFailureError) {
+                    nInstancia.Message("Fallo en la autenticación...Por favor verifica la conexión!");
+                } else if (error instanceof ParseError) {
+                    nInstancia.Message("Fallo al enlazar la informacion! Por favor intentelo mas tarde!!");
+                } else if (error instanceof NoConnectionError) {
+                    nInstancia.Message("No puede conectarse a internet...Por favor verifica la conexión!!");
+                } else if (error instanceof TimeoutError) {
+                    nInstancia.Message("Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.");
+                }
+
+
+                if(pd != null){
+                    if(pd.isShowing()){
+                        pd.dismiss();
+                    }
+                }
+                nInstancia.Exito(false);
+
+            }
+        }){
+        };
+
+        sr.setRetryPolicy(new DefaultRetryPolicy(
+                DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 10,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+
+        ServicioJSON.getInstance().addToRequestQueue(sr);
+
+    }
+
 
     //endregion
 
@@ -277,6 +385,8 @@ public class Autorizacion extends Entorno {
         layBotones=findViewById(R.id.divButton);
         CargarConfiguracion();
         mostrarPantalla=getIntent().getExtras().getBoolean("mostrarPantalla");
+        tipo=getIntent().getExtras().getInt("tipo");
+
 
         if(!mostrarPantalla){
             layBotones.setVisibility(View.GONE);

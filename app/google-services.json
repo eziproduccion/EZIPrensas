@@ -1,0 +1,156 @@
+{
+  "project_info": {
+    "project_number": "966611498903",
+    "firebase_url": "https://etiquetas-86fe6.firebaseio.com",
+    "project_id": "etiquetas-86fe6",
+    "storage_bucket": "etiquetas-86fe6.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:966611498903:android:eff1b57154a692a65cf6d2",
+        "android_client_info": {
+          "package_name": "com.example.desarrolloezi.eps"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "966611498903-ug4thbkvive3eahp918hofiiignvg311.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA-sEHHvQKk72MCZSHotYvCvI5QVctB7u8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "966611498903-ug4thbkvive3eahp918hofiiignvg311.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:966611498903:android:185aae55a806a60a5cf6d2",
+        "android_client_info": {
+          "package_name": "com.example.eziprensas"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "966611498903-ug4thbkvive3eahp918hofiiignvg311.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA-sEHHvQKk72MCZSHotYvCvI5QVctB7u8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "966611498903-ug4thbkvive3eahp918hofiiignvg311.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:966611498903:android:816cfc1d82a187305cf6d2",
+        "android_client_info": {
+          "package_name": "com.mx.ezimetales"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "966611498903-ug4thbkvive3eahp918hofiiignvg311.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA-sEHHvQKk72MCZSHotYvCvI5QVctB7u8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "966611498903-ug4thbkvive3eahp918hofiiignvg311.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:966611498903:android:e343f75e52990fe75cf6d2",
+        "android_client_info": {
+          "package_name": "com.mx.ezimetales.docporteapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "966611498903-ug4thbkvive3eahp918hofiiignvg311.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA-sEHHvQKk72MCZSHotYvCvI5QVctB7u8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "966611498903-ug4thbkvive3eahp918hofiiignvg311.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:966611498903:android:223ee31a0df5ca1a5cf6d2",
+        "android_client_info": {
+          "package_name": "com.mx.ezimetales.soldadura"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "966611498903-ug4thbkvive3eahp918hofiiignvg311.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA-sEHHvQKk72MCZSHotYvCvI5QVctB7u8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "966611498903-ug4thbkvive3eahp918hofiiignvg311.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -42,7 +42,7 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
     //region atributos
 
     private boolean selecionado;
-    private int idPlanta,idProceso,idEstacionRuta,idMaterial;
+    private int idPlanta,idProceso,idEstacionRuta,idMaterial,idProcesoConfig;
     private ProgressDialog progeso;
     private TableLayout tblResultados;
     private JSONArray dtProceso,dtPlanta,dtEstatusProducion;
@@ -211,9 +211,11 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
         setTheme(Entorno.theme);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_principal);
-        InicializarDatos();
-
-
+        try {
+            InicializarDatos();
+        } catch (JSONException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
@@ -573,7 +575,7 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
 
     }
 
-    private void InicializarDatos(){
+    private void InicializarDatos() throws JSONException {
 
         cboProceso=findViewById(R.id.cboProceso);
         cboProceso.setOnItemSelectedListener(this);
@@ -581,6 +583,8 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
         cboPlanta.setOnItemSelectedListener(this);
         tblResultados=findViewById(R.id.Tabla);
         fechaUltimaActualizacion=findViewById(R.id.lblFechaActualizacion);
+        idProcesoConfig=nInstancia.DtConfiguracion().getJSONObject(0).getInt("idProceso");
+
         op=evento.CargarCombos;
         CargarCombos();
 
@@ -682,6 +686,9 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
                     public void onResponse(JSONArray response) {
 
                         dtProceso = response;
+                        int selectionPosition=0;
+
+
 
                         for (int i = 0; i < response.length(); i++) {
                             JSONObject jsonobject = null;
@@ -698,6 +705,10 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
                                 worldlist.add(jsonobject.optString("nombre"));
                                 // Spinner adapter
 
+                                if(jsonobject.getInt("id")==idProcesoConfig){
+                                    selectionPosition=i;
+                                }
+
 
                             } catch (JSONException e) {
                                 e.printStackTrace();
@@ -707,6 +718,10 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
 
 
                         cboProceso.setAdapter(new ArrayAdapter<String>(getApplicationContext(), android.R.layout.simple_spinner_dropdown_item, worldlist));
+                        cboProceso.setSelection(selectionPosition);
+                        cboProceso.setEnabled(false);
+                        idProceso=idProcesoConfig;
+                        CargarDatos();
 
                         if(progeso != null){
                             if(progeso.isShowing()){

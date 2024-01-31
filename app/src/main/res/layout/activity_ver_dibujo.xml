@@ -187,7 +187,8 @@
                                 <TableRow
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:background="#6A8091">
+                                    android:background="@color/cabeceraTabla"
+                                    >
 
 
                                     <TextView
@@ -300,7 +301,8 @@
                             <TableRow
                                 android:layout_width="match_parent"
                                 android:layout_height="29dp"
-                                android:background="#6A8091">
+                                android:background="@color/cabeceraTabla"
+                                >
 
                                 <TextView
                                     android:text="Nombre del archivo"
