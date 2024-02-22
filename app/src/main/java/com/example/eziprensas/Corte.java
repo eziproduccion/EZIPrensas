@@ -67,14 +67,14 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
     private EditText txtNumeroParte,txtCantidad;
     private TableLayout tblParos,tblRechazos;
     private ImageView imgDibujo;
-    private String claveMaterial;
+    private String claveMaterial,storeGuardar;
     private Spinner cboMaterial;
     private JSONArray dtRechazos,dtDatosGenerales,dtParosProduccion,dtCantidad;
     private ArrayList<CheckBox> chks;
     private ArrayList<EditText> textos ;
     private LinearLayout layControlesProduccion,layoutTitulo;
     private ProgressDialog progeso;
-    private int cantidad,idMaterial,guardarFin=0,idMaterialPadre;
+    private int cantidad,idMaterial,guardarFin=0,idMaterialPadre,idProceso;
     private boolean click;
     private enum evento{
 
@@ -127,8 +127,12 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
         tblParos=findViewById(R.id.tSetupParos);
         imgDibujo=findViewById(R.id.ImgDibujo);
 
-        if(nInstancia.IdPlanta()==2)
+
+        if(nInstancia.IdPlanta()==2 && idProceso==4)
             findViewById(R.id.btnGuardar).setVisibility(View.VISIBLE);
+        else if (idProceso != 4) {
+            findViewById(R.id.btnGuardar).setVisibility(View.VISIBLE);
+        }
 
         CargarDatos();
 
@@ -170,6 +174,15 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
 
         try {
 
+            idProceso=nInstancia.DtConfiguracion().getJSONObject(0).getInt("idProceso");
+
+
+            if(idProceso!=4){
+                storeGuardar="Produccion.spGuardarRutaMaterial";
+            }else {
+                storeGuardar="sptabletGuardarDatosFabricacion";
+            }
+
             guardarFin=0;
             String texto="Fin: "+nInstancia.RowEstatusProduccion().getString("FechaFin");
             ((TextView)findViewById(R.id.lblFechaFin)).setText(texto);
@@ -190,7 +203,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
             obj.put("idRegistroProduccion",nInstancia.IdRegistroProduccion());
             obj.put("fin",guardarFin);
             param.put(obj);
-            ConsultaCantidadPiezas(nInstancia.Liga() + "ConsultaGenerica", "sptabletGuardarDatosFabricacion", param.toString());
+            ConsultaCantidadPiezas(nInstancia.Liga() + "ConsultaGenerica", storeGuardar, param.toString());
 
         }
 
@@ -321,7 +334,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
         }
     }
 
-    private void ConsultaCantidadPiezas (String url, String storeProcedure, String datos) {
+    private void  ConsultaCantidadPiezas (String url, String storeProcedure, String datos) {
 
         JsonArrayRequest sr = new JsonArrayRequest(url + "?storeProcedure=" + storeProcedure + "&dato=" + datos, new Response.Listener<JSONArray>() {
             @Override
@@ -499,23 +512,8 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                         String Fecha = obj.getString("FechaRechazo");
                         tr = new TableRow(this);
 
-                    /*
-                    tr.setId(idNesteo[0]);
-                    tr.setTag(currentIndex);
 
-
-
-                tr.setId(i);
-                tr.setTag(NumeroParte);
-                tr.setFocusableInTouchMode(true);
-                tr.setFocusable(true);
-
-                */
                         tr.setBackgroundResource(R.drawable.selector);
-                /*
-                tr.setOnClickListener(this);
-                tr.setOnFocusChangeListener(this);
-                   */
 
                         rechazo = new TextView(this);
                         rechazo.setText(Rechazo);
@@ -737,7 +735,10 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
             obj.put("fin", guardarFin);
             obj.put("idMaterialPadre",idMaterialPadre);
             param.put(obj);
-            Consulta(nInstancia.Liga() + "ConsultaGenerica",  param.toString(),"sptabletGuardarDatosFabricacion", this);
+
+
+
+            Consulta(nInstancia.Liga() + "ConsultaGenerica",  param.toString(),storeGuardar, this);
 
             }
 
@@ -864,7 +865,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                     obj.put("fin", guardarFin);
                     obj.put("idMaterialPadre",idMaterialPadre);
                     param.put(obj);
-                    GuardarProduccionFin(nInstancia.Liga() + "ConsultaGenerica", "sptabletGuardarDatosFabricacion", param.toString());
+                    GuardarProduccionFin(nInstancia.Liga() + "ConsultaGenerica", storeGuardar, param.toString());
 
                 } else {
 

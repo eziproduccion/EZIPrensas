@@ -1167,7 +1167,6 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
                             if(response.length() > 0) {
 
-
                                 nInstancia.DsDatos(response);
                                 nInstancia.Exito(true);
 

@@ -48,8 +48,10 @@
         android:usesCleartextTraffic="true">
         <activity
             android:name=".NuevaLinea"
-            android:exported="false" />
-        <activity android:name=".verDibujo" />
+            android:exported="false"
+            android:screenOrientation="landscape"/>
+        <activity android:name=".verDibujo"
+            android:screenOrientation="landscape"/>
         <activity
             android:name=".pantallaCalidad"
             android:screenOrientation="landscape" />

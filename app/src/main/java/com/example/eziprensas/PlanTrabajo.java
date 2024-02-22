@@ -53,7 +53,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
 
     //region Atributos
     private  TextView lblTitulo;
-    private int index,primerRegistro;
+    private int index,primerRegistro,idProcesoConfig;
     private Chronometer cronometro;
     private boolean selecionado,permitirSeleccion=true;
     private TableLayout tblResultados;
@@ -333,8 +333,16 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
             if(nInstancia.Pantalla()!=null){
 
                 if(nInstancia.Pantalla().equals(OpcionPantalla.PRC.toString())) {
-                    //findViewById(R.id.btnNuevaLinea).setVisibility(View.VISIBLE);
+
+                    if(nInstancia.IdPlanta()==2 && idProcesoConfig==4) {
+                        findViewById(R.id.btnNuevaLinea).setVisibility(View.VISIBLE);
+                    }
+                    else if(idProcesoConfig == 5){
+                        findViewById(R.id.btnNuevaLinea).setVisibility(View.VISIBLE);
+                    }
+
                     findViewById(R.id.btnEliminar).setVisibility(View.VISIBLE);
+
                 }
 
             }
@@ -349,7 +357,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
 
         try{
 
-
+            idProcesoConfig=nInstancia.DtConfiguracion().getJSONObject(0).getInt("idProceso");
             op=evento.ConsultaPlanTrabajo;
             JSONArray param= new JSONArray();
             JSONObject dato= new JSONObject();

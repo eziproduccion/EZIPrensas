@@ -104,6 +104,7 @@ public class NuevaLinea extends Entorno  {
             obj.put("idProceso",nInstancia.DtConfiguracion().getJSONObject(0).getInt("idProceso"));
             obj.put("idUsuario",nInstancia.IdUsuario());
             obj.put("idPlanta",nInstancia.IdPlanta());
+            obj.put("idEstacionRuta",nInstancia.IdEstacionRuta());
             datos.put(obj);
 
             ConsultaNumeroMaterial(nInstancia.Liga()+"ConsultaGenerica",datos.toString(),"Produccion.spConsultaMaterialPlan");
