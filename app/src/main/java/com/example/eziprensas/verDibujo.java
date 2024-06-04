@@ -102,10 +102,9 @@ public class verDibujo extends Entorno implements View.OnClickListener, View.OnF
                     nInstancia.NombreArchivo(nombreArchivo);
                     nInstancia.Anexo(anexo);
                     nInstancia.Context(this);
-                  //  nInstancia.updateTokenn();
+                    nInstancia.updateTokenn();
 
-                    String mUrl = "?anexo="+anexo+"&nombreArchivo="+nombreArchivo;
-                    nInstancia.getArchivo(mUrl,nombreArchivo);
+
 
 
 
@@ -184,6 +183,9 @@ public class verDibujo extends Entorno implements View.OnClickListener, View.OnF
     //endregion
 
     //region Metodos
+
+
+
 
     private void ConsultarDatos(String url, String storeProcedure, String datos) {
 

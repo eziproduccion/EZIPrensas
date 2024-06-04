@@ -1470,8 +1470,6 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
     public void writeToFile(byte[] data,String archivo) throws IOException {
 
-
-
         File dir = new File(context.getFilesDir()+"/shared_pdf");
         dir.mkdir();
         File f = new File(dir,archivo);
@@ -1483,7 +1481,6 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
         FileOutputStream output = new FileOutputStream(f);
         output.write(data);
         output.close();
-
 
         nInstancia.exito=true;
         if(pd != null){
@@ -1554,7 +1551,6 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
     public void updateTokenn(){
 
-
         JSONObject jsonObj = new JSONObject();
         try {
 
@@ -1566,11 +1562,17 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
                             try {
 
                                 TOKEN = (response.getJSONObject(0)).getString("token");
-                                Log.e("BadEZI","------------> Se Actualizo token");
                                 getAnexo(anexo, nombreArchivo);
 
                             } catch (JSONException e) {
-                                //Toast.makeText(context,"No eres tú, somos nosotros cierra sesión e intenta de nuevo",Toast.LENGTH_LONG).show();
+
+                                if(pd != null){
+                                    if(pd.isShowing()){
+                                        pd.dismiss();
+                                    }
+                                }
+                                nInstancia.exito=false;
+                                nInstancia.Message(e.getMessage());
                                 Log.e("BadEZI","Error en el try del Server TOKEN");
                             }
                         }
@@ -1595,12 +1597,28 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
                             }
                             nInstancia.exito=false;
                             nInstancia.Message(message);
+
+                            if(pd != null){
+                                if(pd.isShowing()){
+                                    pd.dismiss();
+                                }
+                            }
+
                         }
                     });
             JArray.setRetryPolicy(new DefaultRetryPolicy(MY_TIMEOUT, 0,
                     DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
             ServicioJSON.getInstance().addToRequestQueue(JArray);
         } catch (JSONException e) {
+
+            if(pd != null){
+                if(pd.isShowing()){
+                    pd.dismiss();
+                }
+            }
+
+            nInstancia.exito=false;
+            nInstancia.message="Error en el try inicial del Server TOKEN";
             Log.e("BadEZI","Error en el try inicial del Server TOKEN");
         }
     }
@@ -1672,19 +1690,44 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
                 NetworkResponse response = error.networkResponse;
                 if(response != null && response.data != null){
                     message += response.statusCode +  " ";
+                    if(pd != null){
+                        if(pd.isShowing()){
+                            pd.dismiss();
+                        }
+                    }
                 }
                 if (error instanceof NetworkError) {
                     message += "No puede conectarse a internet...Por favor verifica la conexión!";
+                    if(pd != null){
+                        if(pd.isShowing()){
+                            pd.dismiss();
+                        }
+                    }
                 } else if (error instanceof ParseError) {
                     message += "Fallo al enlazar la informacion! Por favor intentelo mas tarde!!";
                 } else if (error instanceof NoConnectionError) {
                     message += "No puede conectarse... Por favor verifica la conexión!!";
+                    if(pd != null){
+                        if(pd.isShowing()){
+                            pd.dismiss();
+                        }
+                    }
                 } else if (error instanceof TimeoutError) {
                     message += "Se agoto el tiempo de respuesta de servidor! Por favor verifica la conexión.";
+                    if(pd != null){
+                        if(pd.isShowing()){
+                            pd.dismiss();
+                        }
+                    }
+                }
+                else if (error instanceof ServerError) {
+                    updateTokenn();
                 }
 
                 nInstancia.Exito(false);
                 nInstancia.Message(message);
+
+
             }
         },null){
             @Override
