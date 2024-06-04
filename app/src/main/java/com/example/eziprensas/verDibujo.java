@@ -1,5 +1,6 @@
 package com.example.eziprensas;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.ProgressDialog;
 import android.content.ActivityNotFoundException;
@@ -10,6 +11,9 @@ import android.net.Uri;
 import android.os.Bundle;
 
 import androidx.core.content.FileProvider;
+
+import android.os.Handler;
+import android.os.Message;
 import android.text.InputType;
 import android.util.Log;
 import android.view.Gravity;
@@ -24,8 +28,10 @@ import android.widget.TextView;
 import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkError;
+import com.android.volley.NetworkResponse;
 import com.android.volley.NoConnectionError;
 import com.android.volley.ParseError;
+import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.ServerError;
 import com.android.volley.TimeoutError;
@@ -38,6 +44,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.util.HashMap;
+import java.util.Map;
 
 public class verDibujo extends Entorno implements View.OnClickListener, View.OnFocusChangeListener  {
 
@@ -71,6 +80,7 @@ public class verDibujo extends Entorno implements View.OnClickListener, View.OnF
 
     }
 
+    @SuppressLint("NonConstantResourceId")
     @Override
     public void onClick(View view) {
 
@@ -92,7 +102,12 @@ public class verDibujo extends Entorno implements View.OnClickListener, View.OnF
                     nInstancia.NombreArchivo(nombreArchivo);
                     nInstancia.Anexo(anexo);
                     nInstancia.Context(this);
-                    nInstancia.updateTokenn();
+                  //  nInstancia.updateTokenn();
+
+                    String mUrl = "?anexo="+anexo+"&nombreArchivo="+nombreArchivo;
+                    nInstancia.getArchivo(mUrl,nombreArchivo);
+
+
 
                     break;
             }
@@ -103,6 +118,8 @@ public class verDibujo extends Entorno implements View.OnClickListener, View.OnF
         }
 
     }
+
+
 
     @Override
     public void onFocusChange(View view, boolean b) {
@@ -560,20 +577,23 @@ public class verDibujo extends Entorno implements View.OnClickListener, View.OnF
         shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
 
-        if (shareIntent.resolveActivity(this.getPackageManager()) != null) {
+        //if (shareIntent.resolveActivity(verDibujo.this.getPackageManager()) != null) {
 
             try {
                 this.startActivity(shareIntent);
             }
             catch (ActivityNotFoundException e) {
-                Entorno.MostrarMensajeCorto("El archivo no es compatible",this);
+                Entorno.MostrarMensajeCorto("No se pudo abrir el archivo selecione otra opcion",this);
             }
+
+        /*
 
 
         }
         else{
             Entorno.MostrarMensajeCorto("No se encontro programa para abrir el archivo",this);
         }
+        */
 
 
     }

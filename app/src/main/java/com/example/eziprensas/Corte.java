@@ -110,11 +110,9 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
         nppiezaTermianda=findViewById(R.id.piezaTerminada);
         nppiezaTermianda.setMaxValue(100);
         nppiezaTermianda.setMinValue(0);
-        //nppiezaTermianda.setValue(0);
         nppiezascrap=findViewById(R.id.piezaScrap);
         nppiezascrap.setMaxValue(100);
         nppiezascrap.setMinValue(0);
-        //nppiezascrap.setValue(0);
         cronometro=findViewById(R.id.cronometro);
         cronometro.start();
         cronometro.setOnChronometerTickListener(this);
@@ -188,7 +186,6 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
             ((TextView)findViewById(R.id.lblFechaFin)).setText(texto);
             JSONObject datos=nInstancia.RowEstatusProduccion();
             txtNumeroParte.setText(datos.getString("ClaveMaterial"));
-            //txtCantidad.setText(datos.getString("Cantidad"));
             claveMaterial=datos.getString("ClaveMaterial");
             idMaterial=datos.getInt("idMaterial");
             lblEstatus.setText("Estatus: "+datos.getString("estatus"));

@@ -222,7 +222,6 @@ public class configurarserver extends Entorno implements AdapterView.OnItemSelec
             else if(view != null && parent==cboPlanta && dtPlanta != null){
 
                 idPlanta=dtPlanta.getJSONObject(position).getInt("id");
-
                 String[] parm= new String[2];
                 parm[0]= nInstancia.Liga()+"ConsultaGenerica";
                 parm[1]= "sptabletConsultaProcesoEstacion";
