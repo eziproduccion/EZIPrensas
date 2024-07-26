@@ -290,6 +290,8 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
 
                 if(dtParosProduccion.length() > 0) {
                     for (int i = 0; i < json.length(); i++) {
+
+
                         JSONObject obj = json.getJSONObject(i);
 
                         String Paro = obj.getString("MotivoParo");
@@ -318,6 +320,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
 
                         tblParos.addView(tr, new TableLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
+                        break;
 
                     }
                 }

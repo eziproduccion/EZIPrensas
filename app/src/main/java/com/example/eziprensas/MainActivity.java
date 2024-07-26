@@ -340,6 +340,9 @@ public class MainActivity extends Entorno implements View.OnClickListener {
           else{
               tipo=2;
               findViewById(R.id.layEstacionTrabajo).setVisibility(View.GONE);
+              String archivo = Entorno.LeerJson(MainActivity.this,"configuracionPrensas.json");
+              if(archivo != null)
+                  nInstancia.DtConfiguracion(new JSONArray(archivo));
           }
       }catch (JSONException ex){}
 
