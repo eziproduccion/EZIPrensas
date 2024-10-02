@@ -1139,9 +1139,9 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
         };
 
         sr.setRetryPolicy(new DefaultRetryPolicy(
-                DefaultRetryPolicy.DEFAULT_TIMEOUT_MS * 2,
+                MY_TIMEOUT,
                 0,
-                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+                0));
 
 
         ServicioJSON.getInstance().addToRequestQueue(sr);

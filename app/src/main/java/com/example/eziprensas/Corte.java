@@ -737,7 +737,6 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
             param.put(obj);
 
 
-
             Consulta(nInstancia.Liga() + "ConsultaGenerica",  param.toString(),storeGuardar, this);
 
             }
@@ -928,8 +927,14 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                             CargarCombo(response);
                         }
                         else{
+
                              idMaterialPadre=0;
-                             GuardarProduccion();
+
+                             if(guardarFin==1)
+                                 showpop("Estas seguro que deseas finalizar el registro de producción, ¿Desea continuar?");
+                             else
+                                 GuardarProduccion();
+
                         }
 
                     }catch (JSONException ex){
@@ -1339,7 +1344,6 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-
 
         try{
 
