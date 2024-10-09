@@ -1334,8 +1334,12 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
             }
 
             else if(op==evento.Aceptar){
-                guardarFin=1;
-                GuardaRegistroFin();
+
+                if(guardarFin==1){
+                    GuardaRegistroFin();
+                }else
+                    GuardarProduccion();
+
             }
 
         }
