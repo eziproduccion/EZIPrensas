@@ -50,13 +50,13 @@ public class Setup extends Entorno implements Chronometer.OnChronometerTickListe
     //region Atributos
     private Chronometer cronometro;
     private EditText txtNumeroParte,txtCantidad;
-    private TableLayout tblParos,tblRechazos;
+    private TableLayout tblParos,tblRechazos,tblChecklist;
     private ImageView imgDibujo;
     private Date fechaInicio;
     private String[] parametroValores,parametroSetup;
     private String claveMaterial;
     private boolean primeraPieza,validarSetup;
-    private JSONArray dtRechazos,dtDatosGenerales,dtParosProduccion,dtCriteriosProduccion;
+    private JSONArray dtRechazos,dtDatosGenerales,dtParosProduccion,dtCriteriosProduccion,dtCheckList;
     private ArrayList<CheckBox> chks;
     private ArrayList<EditText> textos ;
     private LinearLayout layControlesProduccion;
@@ -106,6 +106,7 @@ public class Setup extends Entorno implements Chronometer.OnChronometerTickListe
        txtCantidad=findViewById(R.id.txtCantidad);
        fechaInicio=new Date();
        tblParos=findViewById(R.id.tSetupParos);
+       tblChecklist=findViewById(R.id.tCheckList);
        cronometro=findViewById(R.id.cronometro);
        cronometro.start();
        cronometro.setOnChronometerTickListener(this);
@@ -193,6 +194,8 @@ public class Setup extends Entorno implements Chronometer.OnChronometerTickListe
             JSONObject obj= new JSONObject();
             obj.put("idEstacionRuta",nInstancia.IdEstacionRuta());
             obj.put("idMaterial",nInstancia.IdMaterial());
+            obj.put("idUsuario",nInstancia.IdUsuario());
+            obj.put("idRegistroProduccion",nInstancia.IdRegistroProduccion());
             datos.put(obj);
 
             ConsultaCheckList(nInstancia.Liga()+"ConsultaGenerica",datos.toString(),"Produccion.spConsultaCheckProduccion");
@@ -300,8 +303,10 @@ public class Setup extends Entorno implements Chronometer.OnChronometerTickListe
                             if(response.length() > 0) {
 
 
+                                dtCheckList=response;
                                 nInstancia.Exito(true);
-                                CrearControles(response);
+                                CrearTablaChekList();
+
 
                             }
 
@@ -444,78 +449,6 @@ public class Setup extends Entorno implements Chronometer.OnChronometerTickListe
 
     }
 
-    private void CrearControles(JSONArray arr){
-        try {
-
-
-
-            chks = new ArrayList<CheckBox>();
-            textos= new ArrayList<EditText>();
-
-
-            if(chks.size() == 0) {
-
-                layControlesProduccion.removeAllViews();
-
-                int aux = arr.length();
-                for (int i = 0; i < aux; i++) {
-
-                    LinearLayout lay = new LinearLayout(this);
-                    lay.setOrientation(LinearLayout.VERTICAL);
-                    lay.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-                    JSONObject tipoCheck=arr.getJSONObject(i);
-                    CheckBox ch = new CheckBox(this);
-                    TextView lblDescripcion=new TextView(this);
-
-                    if(tipoCheck.getInt("idTipoCheck")==1) {
-
-                        ch.setTag(tipoCheck.getString("idCheckList"));
-                        ch.setText(tipoCheck.getString("Descripcion"));
-                        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                        params.rightMargin = 10;
-                        ch.setLayoutParams(params);
-                        lay.addView(ch);
-                        chks.add(ch);
-                    }
-
-
-                    else if(tipoCheck.getInt("idTipoCheck")==2) {
-
-                        /*
-
-                        LinearLayout layHoriz = new LinearLayout(this);
-                        layHoriz.setOrientation(LinearLayout.HORIZONTAL);
-                        layHoriz.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-                        */
-
-                        lblDescripcion.setText(tipoCheck.getString("Descripcion"));
-                        lblDescripcion.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-                        lay.addView(lblDescripcion);
-                        //textos.add(lblDescripcion);
-
-                        EditText txt = new EditText(this);
-                        txt.setTag(tipoCheck.getString("idCheckList"));
-                        txt.setHint("                        ");
-                        txt.setInputType(InputType.TYPE_NUMBER_FLAG_DECIMAL);
-                        txt.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-                        lay.addView(txt);
-                        textos.add(txt);
-
-
-
-                    }
-
-                    layControlesProduccion.addView(lay);
-
-                   // click=false;
-                }
-            }
-
-
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
-    }
 
     private void ConsultaRechazos(String url, String storeProcedure, String datos) {
 
@@ -670,23 +603,8 @@ public class Setup extends Entorno implements Chronometer.OnChronometerTickListe
                         String Tiempo = obj.getString("tiempo");
                         tr = new TableRow(this);
 
-                    /*
-                    tr.setId(idNesteo[0]);
-                    tr.setTag(currentIndex);
 
-
-
-                tr.setId(i);
-                tr.setTag(NumeroParte);
-                tr.setFocusableInTouchMode(true);
-                tr.setFocusable(true);
-
-                */
                         tr.setBackgroundResource(R.drawable.selector);
-                /*
-                tr.setOnClickListener(this);
-                tr.setOnFocusChangeListener(this);
-                   */
 
                         paro = new TextView(this);
                         paro.setText(Paro);
@@ -708,6 +626,64 @@ public class Setup extends Entorno implements Chronometer.OnChronometerTickListe
 
                         tblParos.addView(tr, new TableLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
                         // Add the TableRow to the TableLayout
+
+                    }
+                }
+            }
+
+
+
+
+        }
+        catch(Exception e){
+
+
+        }
+    }
+
+    private void CrearTablaChekList(){
+        try
+        {
+            TableRow tr;
+            limpiarRows(tblChecklist,0);
+            int textSize=12;
+            JSONArray json=dtCheckList;
+            TextView descricion,respuesta;
+
+
+            if(json != null) {
+
+                if(json.length() > 0) {
+                    for (int i = 0; i < json.length(); i++) {
+                        JSONObject obj = json.getJSONObject(i);
+
+                        String Descricion = obj.getString("Descripcion");
+                        String Respuesta = obj.getString("respuesta");
+                        tr = new TableRow(this);
+
+
+                        tr.setBackgroundResource(R.drawable.selector);
+
+                        descricion = new TextView(this);
+                        descricion.setText(Descricion);
+                        descricion.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                        descricion.setPadding(5, 5, 5, 5);
+                        descricion.setTextSize(textSize);
+                        descricion.setGravity(Gravity.CENTER);
+                        tr.addView(descricion);
+
+
+                        respuesta = new TextView(this);
+                        respuesta.setText(Respuesta);
+                        respuesta.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                        respuesta.setPadding(5, 5, 5, 5);
+                        respuesta.setTextSize(textSize);
+                        respuesta.setGravity(Gravity.CENTER);
+                        tr.addView(respuesta);
+
+
+                        tblChecklist.addView(tr, new TableLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
 
                     }
                 }
@@ -829,81 +805,24 @@ public class Setup extends Entorno implements Chronometer.OnChronometerTickListe
 
     }
 
-    private void valores(){
-
+    private void   valores(){
         try {
 
-            JSONObject propiedad = new JSONObject();
-            dtCriteriosProduccion = new JSONArray();
+
+            if(dtCheckList == null)
+                dtCheckList=new JSONArray();
+
             op=evento.validarSetup;
 
-            if(chks != null) {
-
-                for (CheckBox ch : chks) {
-
-                    propiedad = new JSONObject();
-                    propiedad.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
-                    propiedad.put("idPlanProduccion", nInstancia.IdPlanProducion());
-                    propiedad.put("SecuenciaProduccion", nInstancia.SecuenciaPlan());
-                    propiedad.put("idUsuario", nInstancia.IdUsuario());
-                    propiedad.put("idUsuarioAutoriza", nInstancia.IdUsuarioAutoriza());
-                    propiedad.put("idMaterial",nInstancia.IdMaterial());
-                    propiedad.put("idEstacionRuta",nInstancia.IdEstacionRuta());
-                    propiedad.put("idTipoCheck", 1);
-                    propiedad.put("idCheckList", ch.getTag().toString());
-
-                    if (ch.isChecked()) {
-                        propiedad.put("valor", "SI");
-                    } else {
-                        propiedad.put("valor", "NO");
-                    }
-
-                    propiedad.put("pantalla", OpcionPantalla.SUP.toString());
-                    propiedad.put("calidad", false);
-
-                    dtCriteriosProduccion.put(propiedad);
-
-                }
+            for(int a=0; a < dtCheckList.length();a++){
+                JSONObject obj = dtCheckList.getJSONObject(a);
+                obj.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
+                obj.put("idPlanProduccion", nInstancia.IdPlanProducion());
+                obj.put("idEstacionRuta",nInstancia.IdEstacionRuta());
+                obj.put("SecuenciaProduccion", nInstancia.SecuenciaPlan());
+                obj.put("idUsuario", nInstancia.IdUsuario());
             }
-
-            if(textos != null) {
-                for (EditText txt : textos) {
-
-                    propiedad = new JSONObject();
-                    propiedad.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
-                    propiedad.put("idPlanProduccion", nInstancia.IdPlanProducion());
-                    propiedad.put("SecuenciaProduccion", nInstancia.SecuenciaPlan());
-                    propiedad.put("idUsuario", nInstancia.IdUsuario());
-                    propiedad.put("idUsuarioAutoriza", nInstancia.IdUsuarioAutoriza());
-                    propiedad.put("idMaterial",nInstancia.IdMaterial());
-                    propiedad.put("idEstacionRuta",nInstancia.IdEstacionRuta());
-                    propiedad.put("idTipoCheck", 2);
-                    propiedad.put("idCheckList", txt.getTag().toString());
-                    propiedad.put("valor", txt.getText().toString());
-                    propiedad.put("pantalla", OpcionPantalla.SUP.toString());
-                    propiedad.put("calidad", false);
-
-                    dtCriteriosProduccion.put(propiedad);
-                }
-            }
-
-            if(dtCriteriosProduccion.length()==0){
-
-                propiedad = new JSONObject();
-                propiedad.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
-                propiedad.put("idPlanProduccion", nInstancia.IdPlanProducion());
-                propiedad.put("SecuenciaProduccion", nInstancia.SecuenciaPlan());
-                propiedad.put("idUsuario", nInstancia.IdUsuario());
-                propiedad.put("idUsuarioAutoriza", nInstancia.IdUsuarioAutoriza());
-                propiedad.put("idMaterial",nInstancia.IdMaterial());
-                propiedad.put("idEstacionRuta",nInstancia.IdEstacionRuta());
-                propiedad.put("pantalla", OpcionPantalla.SUP.toString());
-                propiedad.put("calidad", false);
-                dtCriteriosProduccion.put(propiedad);
-
-            }
-
-            ValidarSetup(nInstancia.Liga()+"ConsultaGenerica",dtCriteriosProduccion.toString(),"sptabletValidaCriterios");
+            ValidarSetup(nInstancia.Liga()+"ConsultaGenerica",dtCheckList.toString(),"sptabletValidaCriterios");
 
         }catch (JSONException ex){}
     }
@@ -1035,7 +954,6 @@ public class Setup extends Entorno implements Chronometer.OnChronometerTickListe
                             }
                         }
 
-                        // Entorno.MostrarMensajeCorto(message,context);
 
                     }
                 }){
@@ -1344,24 +1262,19 @@ public class Setup extends Entorno implements Chronometer.OnChronometerTickListe
            Intent pop = new Intent(Setup.this, verDibujo.class);
            pop.putExtra("idMaterial",idMaterial);
            startActivity(pop);
-           //op=evento.consultaPDF;
-           //GetPDF(nInstancia.IdMaterial(),3,this,"sptabletConsultaTipoPDF");
        }
 
-       /*
-       else if(view==findViewById(R.id.btn3d)){
-           op=evento.consultaPDF;
-           GetPDF(nInstancia.IdMaterial(),7,this,"sptabletConsultaTipoPDF");
+
+       else if(view==findViewById(R.id.btnCheckList)){
+
+
+           if (dtCheckList != null) {
+               Intent pop = new Intent(Setup.this, checklist.class);
+               pop.putExtra("check", dtCheckList.toString());
+               startActivityForResult(pop, 1);
+           }
        }
 
-        */
-
-       /*
-       else if(view==findViewById(R.id.lblMensajeSimilar)){
-           op=evento.consultaPDF;
-           GetPDF(nInstancia.IdMaterial(),9,this,"sptabletConsultaTipoPDF");
-       }
-       */
 
        else  if(view==btnSi){
             nInstancia.Exito(true);
@@ -1436,6 +1349,18 @@ public class Setup extends Entorno implements Chronometer.OnChronometerTickListe
                         consultaParosRegistrados(nInstancia.Liga() + "ConsultaGenerica", "sptabletConsultaParoProduccion", param.toString());
 
                     }
+                }
+                else if( requestCode ==1 ){
+
+                    if(resultCode==1){
+
+                        String lectura =data.getExtras().getString("code");
+                        dtCheckList = new JSONArray(lectura);
+                        CrearTablaChekList();
+
+
+                    }
+
                 }
             }
 
