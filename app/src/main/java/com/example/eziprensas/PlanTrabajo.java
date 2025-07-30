@@ -53,7 +53,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
 
     //region Atributos
     private  TextView lblTitulo;
-    private int index,primerRegistro,idProcesoConfig;
+    private int index,primerRegistro,idProcesoConfig,numAyudantes;
     private Chronometer cronometro;
     private boolean selecionado,permitirSeleccion=true;
     private TableLayout tblResultados;
@@ -388,7 +388,6 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
             dato.put("idMaterial",nInstancia.IdMaterial());
             dato.put("idUsuario",nInstancia.IdUsuario());
             param.put(dato);
-
             Consulta(nInstancia.Liga()+"ConsultaGenerica", param.toString(),"sptabletConsultaPlanActivo",PlanTrabajo.this);
 
         }
@@ -652,7 +651,6 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
 
                     try {
 
-
                         op = evento.iniciarSetup;
                         JSONArray param = new JSONArray();
                         JSONObject dato = new JSONObject();
@@ -756,7 +754,6 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
 
             showpopConfirmacion(mensaje);
         }
-
 
         else  if(view==btnSi){
             nInstancia.Exito(true);
@@ -955,14 +952,30 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
 
                 try {
 
-
                 if(nInstancia.DsDatos() != null){
-
 
                         if(nInstancia.DsDatos().getJSONObject(0).getInt("exito")==1){
 
-                            if(primerRegistro==1)
-                                GuardaRegistroFin();
+                            numAyudantes=nInstancia.DsDatos().getJSONObject(0).getInt("ayudantes");
+                            nInstancia.NumAyudante(numAyudantes);
+
+                            if(primerRegistro==1) {
+
+                                if(numAyudantes == 0) {
+
+                                    nInstancia.IdAyudante1(0);
+                                    nInstancia.IdAyudante2(0);
+                                    nInstancia.IdAyudante3(0);
+                                    GuardaRegistroFin();
+
+                                }
+
+                                else{
+                                    finish();
+                                    Intent pop = new Intent(PlanTrabajo.this, ayudante.class);
+                                    startActivity(pop);
+                                }
+                            }
                             else{
 
                                 op= evento.Autorizacion;
@@ -1000,7 +1013,20 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
         if(op==evento.Autorizacion){
             if(resultCode > 0){
 
-                GuardaRegistroFin();
+                if(numAyudantes == 0) {
+
+                    nInstancia.IdAyudante1(0);
+                    nInstancia.IdAyudante2(0);
+                    nInstancia.IdAyudante3(0);
+                    GuardaRegistroFin();
+
+                }
+
+                else{
+                    finish();
+                    Intent pop = new Intent(PlanTrabajo.this, ayudante.class);
+                    startActivity(pop);
+                }
             }
 
             else{

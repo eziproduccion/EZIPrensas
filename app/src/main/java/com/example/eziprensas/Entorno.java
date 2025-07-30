@@ -71,7 +71,7 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
     public static final int  MY_TIMEOUT = 40000; //40 Segundos
     //region Atributos
     private String liga,ligaProduccion,planta,usuario,contraseña,nombreUsuario,message,tagbutton,folioCaptura,directorio2,pantalla,buscarParametro,anexo,nombreArchivo,maquina;
-    private int idMaterial,idUsuario,idEstacionRuta,idPlanProducion,idRegistroTurno,idRegistroProduccion,secuenciaPlan,idPerfil,idPlanta,idSupervisor,idUsuarioAutoriza;
+    private int idMaterial,idUsuario,idEstacionRuta,idPlanProducion,idRegistroTurno,idRegistroProduccion,secuenciaPlan,idPerfil,idPlanta,idSupervisor,idUsuarioAutoriza,idAyudante1=0,idAyudante2=0,idAyudante3=0,idAyudante4=0,numAyudante;
     public static int theme,title,pantallaParo,idParo,idTipoRegistroPendiente,vista;
     private JSONArray dtGenerico,dtSession,dtParametroValue,dtPermisos,dtConfiguracion,dsDatos,dtGafete,dsParos,dsMotivosParo,dtAutoriza;
     private boolean exito;
@@ -276,6 +276,47 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
         this.idPlanta=idPlanta;
     }
 
+    public int IdAyudante1(){
+        return this.idAyudante1;
+    }
+
+    public void IdAyudante1(int idAyudante1){
+        this.idAyudante1=idAyudante1;
+    }
+
+    public int IdAyudante2(){
+        return this.idAyudante2;
+    }
+
+    public void IdAyudante2(int idAyudante2){
+        this.idAyudante2=idAyudante2;
+    }
+
+    public int IdAyudante3(){
+        return this.idAyudante3;
+    }
+
+    public void IdAyudante3(int idAyudante3){
+        this.idAyudante3=idAyudante3;
+    }
+
+    public int IdAyudante4(){
+        return this.idAyudante4;
+    }
+
+    public void IdAyudante4(int idAyudante4){
+        this.idAyudante4=idAyudante4;
+    }
+
+
+
+    public int NumAyudante(){
+        return this.numAyudante;
+    }
+
+    public void NumAyudante(int numAyudante){
+        this.numAyudante=numAyudante;
+    }
 
     public int IdSupervisor(){
         return this.idSupervisor;
@@ -581,6 +622,7 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
                           obj = response.getJSONObject(0);
                           nInstancia.IdUsuario(obj.getInt("idUsuario"));
                           nInstancia.IdPlanta(obj.getInt("idPlanta"));
+                          nInstancia.NombreUsuario(obj.getString("usuario"));
                           JSONArray param= new JSONArray();
                           JSONObject dato= new JSONObject();
                           dato.put("parametro",5033);

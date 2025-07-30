@@ -475,15 +475,7 @@ public class principal extends Entorno implements AdapterView.OnItemSelectedList
                     fin.setGravity(Gravity.CENTER);
                     tr.addView(fin);  // Adding textView to tablerow.
 
-                /*
 
-                if(Integer.parseInt(PiezasRequeridas) > 0 &&  Integer.parseInt(Inventario) < Integer.parseInt(PiezasRequeridas) )
-                    inventario.setBackgroundColor(Color.YELLOW);
-                else if(Integer.parseInt(PiezasRequeridas) > 0 && Integer.parseInt(Inventario) == Integer.parseInt(PiezasRequeridas)) {
-                    inventario.setBackgroundColor(Color.GREEN);
-                }
-
-                */
 
                     tblResultados.addView(tr, new TableLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 

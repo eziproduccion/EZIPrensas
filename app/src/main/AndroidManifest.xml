@@ -46,6 +46,9 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true">
         <activity
+            android:name=".ayudante"
+            android:screenOrientation="landscape" />
+        <activity
             android:name=".checklist"
             android:screenOrientation="landscape" />
         <activity
