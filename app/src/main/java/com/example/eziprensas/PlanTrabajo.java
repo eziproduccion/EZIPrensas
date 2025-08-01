@@ -312,6 +312,7 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
         ConsultaPlan();
 
         if (nInstancia.Pantalla() != null){
+
           if (nInstancia.Pantalla().equals(OpcionPantalla.SUP.toString())
             || nInstancia.Pantalla().equals(OpcionPantalla.IC.toString())
             || nInstancia.Pantalla().equals(OpcionPantalla.PRC.toString())
@@ -324,6 +325,17 @@ public class PlanTrabajo extends Entorno implements View.OnFocusChangeListener, 
                     findViewById(R.id.btnparo).setVisibility(View.GONE);
 
             }
+            else{
+
+              nInstancia.NumAyudante(0);
+              nInstancia.IdAyudante1(0);
+              nInstancia.IdAyudante2(0);
+              nInstancia.IdAyudante3(0);
+              nInstancia.IdAyudante4(0);
+
+            }
+
+
         }
 
         if(vista==2){

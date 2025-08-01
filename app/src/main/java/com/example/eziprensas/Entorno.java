@@ -1076,8 +1076,8 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
             public void onResponse(JSONArray response) {
 
                 try {
-
                     if(response != null){
+
                         if (response.length() > 0){
 
                             JSONObject obj= response.getJSONObject(0);
@@ -1582,6 +1582,10 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
             dato.put("idUsuario", nInstancia.IdUsuario());
             dato.put("tipoFecha", "FIN");
             dato.put("pantallaRegresa", pantalla);
+            dato.put("idAyudante2",nInstancia.IdAyudante2());
+            dato.put("idAyudante3",nInstancia.IdAyudante3());
+            dato.put("idAyudante4",nInstancia.IdAyudante4());
+
             param.put(dato);
             Registrar(nInstancia.Liga() + "ConsultaGenerica", param.toString(), "sptabletRegresarRegistroProduccion");
 

@@ -285,7 +285,7 @@
 
 
                 <Button
-                    android:id="@+id/btnGuardar"
+                    android:id="@+id/btnContinuar"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"

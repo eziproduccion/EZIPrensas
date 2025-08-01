@@ -596,6 +596,7 @@ public class Setup extends Entorno implements Chronometer.OnChronometerTickListe
             if(dtParosProduccion != null) {
 
                 if(dtParosProduccion.length() > 0) {
+
                     for (int i = 0; i < json.length(); i++) {
                         JSONObject obj = json.getJSONObject(i);
 
@@ -989,9 +990,11 @@ public class Setup extends Entorno implements Chronometer.OnChronometerTickListe
              dato.put("idUsuario", nInstancia.IdUsuario());
              dato.put("tipoFecha", "FIN");
              dato.put("Primerapieza",primeraPieza);
+             dato.put("idAyudante2",nInstancia.IdAyudante2());
+             dato.put("idAyudante3",nInstancia.IdAyudante3());
+             dato.put("idAyudante4",nInstancia.IdAyudante4());
              param.put(dato);
              Registrar(nInstancia.Liga() + "ConsultaGenerica", param.toString(), "sptabletRegistrarProduccion");
-
            }
 
           catch (JSONException ex){

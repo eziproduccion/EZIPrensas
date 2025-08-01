@@ -262,8 +262,6 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
 
     private void GuardaRegistroProduccion(){
 
-
-
         nInstancia.Exito(false);
         pd = new ProgressDialog(this);
         pd.setMessage("Cargando ...");
@@ -272,12 +270,6 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
         pd.setCancelable(false);
 
         pd.show();
-
-
-        mThread = new Thread() {
-            @Override
-            public void run() {
-
 
                 try{
 
@@ -294,6 +286,9 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
                     dato.put("tipoFecha","INICIO");
                     dato.put("idMotivoParo",idMotivoParo);
                     dato.put("pantalla",nInstancia.Pantalla());
+                    dato.put("idAyudante2",nInstancia.IdAyudante2());
+                    dato.put("idAyudante3",nInstancia.IdAyudante3());
+                    dato.put("idAyudante4",nInstancia.IdAyudante4());
 
                     //dato.put()
 
@@ -307,10 +302,6 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
                     nInstancia.Exito(false);
 
                 }
-            }
-        };
-
-        mThread.start();
 
 
     }
@@ -328,11 +319,6 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
         pd.show();
 
 
-        mThread = new Thread() {
-            @Override
-            public void run() {
-
-
                 try {
                     op = evento.finalizarParo;
                     JSONArray param = new JSONArray();
@@ -347,6 +333,9 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
                     dato.put("tipoFecha", "FIN");
                     dato.put("idMotivoParo",idMotivoParo);
                     dato.put("pantalla",nInstancia.Pantalla());
+                    dato.put("idAyudante2",nInstancia.IdAyudante2());
+                    dato.put("idAyudante3",nInstancia.IdAyudante3());
+                    dato.put("idAyudante4",nInstancia.IdAyudante4());
 
                     param.put(dato);
 
@@ -358,13 +347,6 @@ public class RegistrarParo extends Entorno implements View.OnClickListener, Chro
                     nInstancia.Exito(false);
 
                 }
-            }
-        };
-
-        mThread.start();
-
-
-
 
     }
 

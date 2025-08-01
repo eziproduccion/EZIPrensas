@@ -35,15 +35,16 @@ public class ayudante extends Entorno {
     //region Atributos
 
     private TextView lblTitulo;
-    private ProgressDialog pd;
     private int idProceso,idPlanta;
     private TextInputEditText txtAyudante1,txtAyudante2,txtAyudante3,txtAyudante4;
+    private int contadorUsuarios=0;
     private LinearLayout layAyudante2,layAyudante3,layAyudante4;
 
     private enum evento{
 
         Gafete,
-        iniciarSetup
+        iniciarSetup,
+        confirmacion
 
 
     }
@@ -72,6 +73,7 @@ public class ayudante extends Entorno {
         layAyudante3=findViewById(R.id.layOperador3);
         layAyudante4=findViewById(R.id.layOperador4);
         txtAyudante1.setText(nInstancia.NombreUsuario());
+        contadorUsuarios=1;
 
         try {
             idProceso=nInstancia.DtConfiguracion().getJSONObject(0).getInt("idProceso");
@@ -84,9 +86,15 @@ public class ayudante extends Entorno {
     public void onClick(View view) {
 
         if(view==findViewById(R.id.btnQR)) {
-            op= evento.Gafete;
-            Intent pop = new Intent(this, ScannerQR.class);
-            startActivityForResult(pop, 2);
+
+            if(contadorUsuarios < nInstancia.NumAyudante()){
+              op= evento.Gafete;
+              Intent pop = new Intent(this, ScannerQR.class);
+               startActivityForResult(pop, 2);
+            }
+            else {
+                Entorno.MostrarMensajeCorto("Ya se alcanzo el limite de operdores",ayudante.this);
+            }
         }
 
         else if(view==findViewById(R.id.btnEliminarAyudante1)) {
@@ -94,14 +102,16 @@ public class ayudante extends Entorno {
             nInstancia.IdAyudante2(0);
             layAyudante2.setVisibility(View.GONE);
             txtAyudante2.setText("");    
-            
+            contadorUsuarios=contadorUsuarios - 1;
         }
 
         else if(view==findViewById(R.id.btnEliminarAyudante2)) {
 
+
             nInstancia.IdAyudante3(0);
             layAyudante3.setVisibility(View.GONE);
             txtAyudante3.setText("");
+            contadorUsuarios=contadorUsuarios -1;
 
         }
 
@@ -110,7 +120,26 @@ public class ayudante extends Entorno {
             nInstancia.IdAyudante4(0);
             layAyudante4.setVisibility(View.GONE);
             txtAyudante4.setText("");
+            contadorUsuarios=contadorUsuarios -1;
+        }
 
+        else if (view == findViewById(R.id.btnContinuar)) {
+
+            op = evento.confirmacion;
+            showpop("Estas seguro que deseas avanzar al SETUP, ¿Desea continuar?");
+
+        }
+
+        else  if(view==btnSi){
+
+            nInstancia.Exito(true);
+            popConfirmacionOperacion.dismiss();
+
+        }
+
+        else if (view==btnNo){
+            nInstancia.Exito(false);
+            popConfirmacionOperacion.dismiss();
         }
 
 
@@ -274,6 +303,9 @@ public class ayudante extends Entorno {
             dato.put("idRegistroProduccion", nInstancia.IdRegistroProduccion());
             dato.put("idTipoRegistro", 5);
             dato.put("idUsuario", nInstancia.IdUsuario());
+            dato.put("idAyudante2",nInstancia.IdAyudante2());
+            dato.put("idAyudante3",nInstancia.IdAyudante3());
+            dato.put("idAyudante4",nInstancia.IdAyudante4());
             dato.put("tipoFecha", "FIN");
             param.put(dato);
 
@@ -325,6 +357,13 @@ public class ayudante extends Entorno {
 
             }
 
+            else if (op==evento.confirmacion) {
+
+                if(nInstancia.Exito()) {
+                    GuardaRegistroFin();
+                }
+            }
+
 
         }
     }
@@ -333,73 +372,84 @@ public class ayudante extends Entorno {
 
         try {
 
-            boolean encontrar=false;
-            int idUsuario=0 ;
+            boolean encontrar = false;
+            int idUsuario = 0;
             String nombre;
-            JSONObject obj=  nInstancia.DsDatos().getJSONObject(0);
 
-            if(obj.getInt("exito") == 1){
+            if (nInstancia.DsDatos() != null) {
 
-                idUsuario=obj.getInt("idUsuario");
-                nombre= obj.getString("usuario");
+                JSONObject obj = nInstancia.DsDatos().getJSONObject(0);
 
-                if(layAyudante2.getVisibility()==View.GONE){
+                if (obj.getInt("exito") == 1) {
 
-                    if(idUsuario != nInstancia.IdAyudante1() && idUsuario != nInstancia.IdAyudante3() && idUsuario != nInstancia.IdAyudante4()) {
-                        nInstancia.IdAyudante2(idUsuario);
-                        layAyudante2.setVisibility(View.VISIBLE);
-                        txtAyudante2.setText(nombre);
-                        encontrar=true;
+                    idUsuario = obj.getInt("idUsuario");
+                    nombre = obj.getString("usuario");
+
+
+
+                    if (layAyudante2.getVisibility() == View.GONE) {
+
+                        if (idUsuario != nInstancia.IdAyudante1() && idUsuario != nInstancia.IdAyudante3() && idUsuario != nInstancia.IdAyudante4()) {
+                            nInstancia.IdAyudante2(idUsuario);
+                            layAyudante2.setVisibility(View.VISIBLE);
+                            txtAyudante2.setText(nombre);
+                            contadorUsuarios=contadorUsuarios + 1;
+                            encontrar = true;
+                        }
+
+                    } else if (layAyudante3.getVisibility() == View.GONE) {
+
+                        if (idUsuario != nInstancia.IdAyudante1() && idUsuario != nInstancia.IdAyudante2() && idUsuario != nInstancia.IdAyudante4()) {
+                            nInstancia.IdAyudante3(idUsuario);
+                            layAyudante3.setVisibility(View.VISIBLE);
+                            txtAyudante3.setText(nombre);
+                            contadorUsuarios=contadorUsuarios + 1;
+                            encontrar = true;
+                        }
+
+                    } else if (layAyudante4.getVisibility() == View.GONE) {
+
+                        if (idUsuario != nInstancia.IdAyudante1() && idUsuario != nInstancia.IdAyudante2() && idUsuario != nInstancia.IdAyudante3()) {
+                            nInstancia.IdAyudante4(idUsuario);
+                            layAyudante4.setVisibility(View.VISIBLE);
+                            txtAyudante4.setText(nombre);
+                            contadorUsuarios=contadorUsuarios + 1;
+                            encontrar = true;
+                        }
+
+                    } else {
+
+                        Entorno.MostrarMensajeCorto("Ya se escanearon el maximo de ayudantes", ayudante.this);
+                        encontrar = true;
+
                     }
-                }
 
-                else if(layAyudante3.getVisibility()==View.GONE){
+                    if (encontrar == false)
+                        Entorno.MostrarMensajeCorto("El gafete ya se escaneo", ayudante.this);
 
-                    if(idUsuario != nInstancia.IdAyudante1() && idUsuario != nInstancia.IdAyudante2() && idUsuario != nInstancia.IdAyudante4()) {
-                        nInstancia.IdAyudante3(idUsuario);
-                        layAyudante3.setVisibility(View.VISIBLE);
-                        txtAyudante3.setText(nombre);
-                        encontrar=true;
-                    }
+
+                } else {
+
+                    Entorno.MostrarMensajeCorto("El gafete que se escaneo, no tiene perfil de operador de doblez", ayudante.this);
 
                 }
+            }else
+                Entorno.MostrarMensajeCorto(nInstancia.Message(), ayudante.this);
 
-                else if(layAyudante4.getVisibility()==View.GONE){
-
-                    if(idUsuario != nInstancia.IdAyudante1() && idUsuario != nInstancia.IdAyudante2() && idUsuario != nInstancia.IdAyudante3()) {
-                        nInstancia.IdAyudante4(idUsuario);
-                        layAyudante4.setVisibility(View.VISIBLE);
-                        txtAyudante4.setText(nombre);
-                        encontrar=true;
-                    }
-                }
-
-                else {
-
-                    Entorno.MostrarMensajeCorto("Ya se escanearon el maximo de ayudantes",ayudante.this);
-                    encontrar=true;
-
-                }
-
-                if(encontrar == false)
-                   Entorno.MostrarMensajeCorto("El gafete ya se escaneo",ayudante.this);
-
-
-            }else {
-
-                Entorno.MostrarMensajeCorto("El gafete que se escaneo, no tiene perfil de operador de doblez",ayudante.this);
-
+            } catch(JSONException e){
+                throw new RuntimeException(e);
             }
 
 
-        } catch (JSONException e) {
-            throw new RuntimeException(e);
-        }
+
 
 
     }
 
+    @Override
+    public void onBackPressed() {
 
+    }
 
 
 

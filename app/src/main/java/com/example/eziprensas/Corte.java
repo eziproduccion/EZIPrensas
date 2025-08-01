@@ -320,7 +320,7 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
 
                         tblParos.addView(tr, new TableLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-                        break;
+
 
                     }
                 }
@@ -771,6 +771,9 @@ public class Corte extends Entorno implements Chronometer.OnChronometerTickListe
                                 dato.put("idTipoRegistro", 2);
                                 dato.put("idUsuario", nInstancia.IdUsuario());
                                 dato.put("tipoFecha", "FIN");
+                                dato.put("idAyudante2",nInstancia.IdAyudante2());
+                                dato.put("idAyudante3",nInstancia.IdAyudante3());
+                                dato.put("idAyudante4",nInstancia.IdAyudante4());
                                 param.put(dato);
                                 Registrar(nInstancia.Liga() + "ConsultaGenerica", param.toString(), "sptabletRegistrarProduccion");
                             }
