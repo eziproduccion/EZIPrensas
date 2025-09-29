@@ -19,7 +19,7 @@ android {
         //noinspection ExpiredTargetSdkVersion
         targetSdkVersion 33
         versionCode 1
-        versionName "2.0.8"
+        versionName "2.0.9"
 
         buildConfigField "String", "ACCESS_TOKEN", keystoreProperties["ACCESS_TOKEN"]
         buildConfigField "String", "ACCESS_ISOMETRICO", keystoreProperties["ACCESS_ISOMETRICO"]

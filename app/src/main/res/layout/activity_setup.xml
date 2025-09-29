@@ -268,9 +268,10 @@
 
 
                     <LinearLayout
+                        android:id="@+id/laychecklist"
                         android:layout_marginRight="10dp"
                         android:orientation="vertical"
-                        android:layout_width="0px"
+                        android:layout_width="0dp"
                         android:layout_weight="1"
                         android:layout_height="match_parent">
 
@@ -281,19 +282,22 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content" />
 
+
+                        <ScrollView
+                            android:id="@+id/scrollViewChecklist"
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="1"
+                            android:scrollbars="vertical">
+
+
                             <TableLayout
                                 android:id="@+id/tCheckList"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content">
 
-                                <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="fill_parent"
-                                    android:scrollbars="vertical"
-                                    android:id="@+id/scrollViewChecklist">
-
-                                </ScrollView>
                             </TableLayout>
+                        </ScrollView>
 
 
                         <Button
@@ -304,7 +308,6 @@
                             android:layout_gravity="center"
                             android:text="criterios"
                             android:textSize="10sp" />
-
 
 
 
