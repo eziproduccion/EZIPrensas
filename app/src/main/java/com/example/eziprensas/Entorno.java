@@ -1069,6 +1069,8 @@ public class Entorno extends AppCompatActivity implements DialogInterface.OnDism
 
     }
 
+
+
     public void Registrar(String url, final String param, final String storeProcedure){
 
         JsonArrayRequest sr = new JsonArrayRequest(url + "?dato="+param+"&storeProcedure="+storeProcedure, new Response.Listener<JSONArray>() {
